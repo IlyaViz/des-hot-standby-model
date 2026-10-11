@@ -56,6 +56,8 @@ TRANSITION_TITLES = {
 
 
 def build_net(params):
+    if params["process_time"] >= params["data_mean"] - params["data_dev"]:
+        raise ValueError("process time must be less than the shortest interval between data sets")
     p = {}
     start_marks = {"P1": 1, "P3": 1, "P4": 1, "P7": 1, "P8": 1, "P10": 1}
     for name in PLACE_TITLES:

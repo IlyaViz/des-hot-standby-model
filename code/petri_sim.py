@@ -116,18 +116,6 @@ class PetriNet:
         if not [p for p in self.places if p.mark > 0]:
             raise ValueError("Petri net has no markers")
 
-    def place(self, name):
-        for p in self.places:
-            if p.name == name:
-                return p
-        return None
-
-    def transition(self, name):
-        for t in self.transitions:
-            if t.name == name:
-                return t
-        return None
-
 
 class PetriSim:
     def __init__(self, net, protocol_time=0.0):

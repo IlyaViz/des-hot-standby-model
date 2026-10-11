@@ -69,7 +69,7 @@ def analytic_check():
 
 def complexity_check():
     log("\n=============== RUN TIME OF THE ALGORITHM ===============")
-    log(f"{'T, s':>10}{'events':>10}{'time, s':>10}{'events/s':>12}")
+    log(f"{'T, s':>10}{'steps':>10}{'time, s':>10}{'steps/s':>12}")
     for time_mod in [100000, 200000, 300000, 400000, 500000]:
         start = time.perf_counter()
         r = run_model(BASE_PARAMS, time_mod, SEED)
