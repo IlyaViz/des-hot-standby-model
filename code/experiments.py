@@ -5,20 +5,22 @@ import statistics as st
 from multiprocessing import Pool
 
 import matplotlib.pyplot as plt
+from scipy import stats
 
 from model import BASE_PARAMS, build_net, get_results, run_model
 from petri_sim import PetriSim
 
 
-TIME_MOD = 300000
+TIME_MOD = 7000000
 WARMUP = 1000
 BETA = 0.95
+ALPHA = 0.05
 ACCURACY = 0.01
 PILOT_RUNS = 20
+MIN_RUNS = 5
 TRANSIENT_RUNS = 5
-TRANSIENT_TIME = 600000
-TRANSIENT_STEP = 10000
-TRANSIENT_EPS = {"mean_stay": 1.0, "lost_per_failure": 0.1}
+TRANSIENT_TIME = 10000000
+TRANSIENT_STEP = 100000
 RESPONSES = ["mean_stay", "lost_per_failure"]
 RESPONSE_NAMES = {
     "mean_stay": "Середній час перебування в загальмованому стані, с",
@@ -39,11 +41,6 @@ PROPOSALS = [
     ("check period 10 s + switch time 1 s", {"check_period": 10.0, "switch_time": 1.0}),
 ]
 
-COCHRAN_CRIT = {(8, 33): 0.2060}
-STUDENT_CRIT = {264: 1.9690}
-FISHER_CRIT = {(1, 264): 3.8769, (2, 264): 3.0300, (3, 264): 2.6388, (4, 264): 2.4058, (5, 264): 2.2482,
-               (6, 264): 2.1330, (7, 264): 2.0444, (2, 99): 3.0882}
-
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
 out_lines = []
 
@@ -51,6 +48,15 @@ out_lines = []
 def log(text=""):
     print(text)
     out_lines.append(text)
+
+
+def cochran_crit(n, f):
+    fisher = stats.f.ppf(1 - ALPHA / n, f, (n - 1) * f)
+    return fisher / (fisher + n - 1)
+
+
+def fisher_crit(f1, f2):
+    return stats.f.ppf(1 - ALPHA, f1, f2)
 
 
 def run_one(args):
@@ -93,37 +99,44 @@ def transient_run(seed):
 
 def transient_study(pool):
     log("\n=============== 1. TRANSIENT PERIOD ===============")
-    log(f"runs = {TRANSIENT_RUNS}, check every {TRANSIENT_STEP} s up to {TRANSIENT_TIME} s, eps = {TRANSIENT_EPS}")
     runs = pool.map(transient_run, range(1, TRANSIENT_RUNS + 1))
     times = [p[0] for p in runs[0]]
+    eps = {}
+    for k, name in enumerate(RESPONSES):
+        eps[name] = ACCURACY * st.mean(run[-1][k + 1] for run in runs)
+    log(f"runs = {TRANSIENT_RUNS}, check every {TRANSIENT_STEP} s up to {TRANSIENT_TIME} s, "
+        f"eps = {ACCURACY * 100:.0f} % of the mean: " + ", ".join(f"{name} = {eps[name]:.4f}" for name in RESPONSES))
     found = {}
     for k, name in enumerate(RESPONSES):
         diffs = []
         for i in range(len(times)):
             values = [run[i][k + 1] for run in runs]
             diffs.append(max(values) - min(values))
-        found[name] = times[-1]
+        found[name] = None
         for i in range(len(times) - 1, -1, -1):
-            if diffs[i] >= TRANSIENT_EPS[name]:
+            if diffs[i] >= eps[name]:
                 break
             found[name] = times[i]
         log(f"{name}: max difference between runs")
         for i in range(len(times)):
-            if times[i] % 50000 == 0 or times[i] <= 50000:
+            if times[i] % 500000 == 0 or times[i] <= 300000:
                 values = " ".join(f"{run[i][k + 1]:8.4f}" for run in runs)
-                log(f"   t = {times[i]:7d} s   diff = {diffs[i]:.4f}   values: {values}")
+                log(f"   t = {times[i]:8d} s   diff = {diffs[i]:.4f}   values: {values}")
         log(f"   T for {name} = {found[name]} s")
-    log(f"chosen modeling time T = {max(found.values())} s (used TIME_MOD = {TIME_MOD} s, warm-up = {WARMUP} s)")
+    if None in found.values():
+        log(f"condition (3.1) is not reached up to {TRANSIENT_TIME} s")
+    else:
+        log(f"chosen modeling time T = {max(found.values())} s (used TIME_MOD = {TIME_MOD} s, warm-up = {WARMUP} s)")
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     styles = ["k-", "k--", "k-.", "k:", "k-"]
     for k, name in enumerate(RESPONSES):
         ax = axes[k]
         for j, run in enumerate(runs):
-            ax.plot([p[0] / 1000 for p in run], [p[k + 1] for p in run], styles[j % len(styles)],
+            ax.plot([p[0] / 1e6 for p in run], [p[k + 1] for p in run], styles[j % len(styles)],
                     linewidth=1, label=f"прогін {j + 1}")
-        ax.axvline(TIME_MOD / 1000, color="0.5", linewidth=1)
-        ax.set_xlabel("Час моделювання, тис. с")
+        ax.axvline(TIME_MOD / 1e6, color="0.5", linewidth=1)
+        ax.set_xlabel("Час моделювання, млн с")
         ax.set_title(("а) " if k == 0 else "б) ") + RESPONSE_NAMES[name], fontsize=10)
         ax.grid(color="0.85")
     axes[0].set_ylabel("Середній час, с")
@@ -144,18 +157,19 @@ def runs_count(pool):
         mean = st.mean(values)
         sigma = st.stdev(values)
         eps = ACCURACY * mean
-        p = 20 * (sigma / eps) ** 2
+        p = sigma ** 2 / (eps ** 2 * (1 - BETA))
         p_need = max(p_need, math.ceil(p))
-        log(f"{name}: mean = {mean:.4f}, sigma = {sigma:.4f}, eps = {eps:.4f}, p = 20*(sigma/eps)^2 = {p:.2f}")
-    log(f"number of runs p = {p_need}")
-    return p_need
+        log(f"{name}: mean = {mean:.4f}, sigma = {sigma:.5f}, eps = {eps:.4f}, p = 20*(sigma/eps)^2 = {p:.2f}")
+    p_runs = max(p_need, MIN_RUNS)
+    log(f"number of runs by formula = {p_need}, used p = {p_runs} (not less than {MIN_RUNS})")
+    return p_runs
 
 
 def base_results(pool, p):
     log("\n=============== 3. RESULTS FOR BASE PARAMETERS ===============")
     res = run_series(pool, BASE_PARAMS, range(1001, 1001 + p))
-    names = RESPONSES + ["slowed_per_failure", "lost_on_arrival", "lost_in_processing", "failures_per_hour",
-                         "lost_per_hour", "slowed_per_hour", "lost_share", "detect_delay", "no_control_time",
+    names = RESPONSES + ["lost_on_arrival", "lost_in_processing", "slowed_per_failure", "failures_per_hour",
+                         "lost_per_hour", "slowed_per_hour", "detect_delay", "no_control_time",
                          "main_share", "reserve_share", "no_control_share"]
     log(f"p = {p} runs, T = {TIME_MOD} s each")
     for name in names:
@@ -164,6 +178,13 @@ def base_results(pool, p):
         sigma = st.stdev(values)
         eps = sigma / math.sqrt(p * (1 - BETA))
         log(f"{name:<20} mean = {mean:10.4f}  sigma = {sigma:8.4f}  min = {min(values):10.4f}  max = {max(values):10.4f}  eps = {eps:.4f}")
+
+
+def correlation_index(ys, ys_reg):
+    y_mean = st.mean(ys)
+    s_res = sum((y - y_reg) ** 2 for y, y_reg in zip(ys, ys_reg))
+    s_all = sum((y - y_mean) ** 2 for y in ys)
+    return math.sqrt(1 - s_res / s_all)
 
 
 def factor_experiment(pool, p):
@@ -191,17 +212,12 @@ def factor_experiment(pool, p):
             values = [r[name] for r in results[j]]
             means.append(st.mean(values))
             disps.append(st.variance(values))
-            log(f"  {j + 1}: x = {row}  y = {means[-1]:.4f}  D = {disps[-1]:.6f}")
+            log(f"  {j + 1}: x = {row}  y = {means[-1]:.4f}  D = {disps[-1]:.8f}")
         g = max(disps) / sum(disps)
-        g_crit = COCHRAN_CRIT.get((n, p - 1))
-        if g >= g_crit:
-            log(f"  Cochran: G = {g:.4f}, G crit = {g_crit}  -> variances are not equal, regression is not built")
-            continue
-        log(f"  Cochran: G = {g:.4f}, G crit = {g_crit}  -> reproducible")
-        d = sum(disps) / n
-        t_crit = STUDENT_CRIT.get(n * (p - 1))
+        g_crit = cochran_crit(n, p - 1)
+        log(f"  Cochran: G = {g:.4f}, G crit = {g_crit:.4f}  -> "
+            f"{'variances are equal' if g < g_crit else 'variances are not equal'}")
         coefs = []
-        significant = []
         for title, idx in columns:
             b = 0.0
             for j, row in enumerate(plan):
@@ -210,34 +226,15 @@ def factor_experiment(pool, p):
                     x *= row[i]
                 b += means[j] * x
             b /= n
-            t_value = abs(b) * math.sqrt(n * p / d)
             coefs.append((title, idx, b))
-            is_sign = t_crit is not None and t_value > t_crit
-            if is_sign:
-                significant.append((title, idx, b))
-            log(f"  {title:<5} = {b:10.4f}   t = {t_value:9.2f}   {'significant' if is_sign else 'not significant'}")
-        log(f"  Student t crit = {t_crit}")
-        l_count = len(significant)
-        if l_count < n:
-            s_ad = 0.0
-            for j, row in enumerate(plan):
-                y_reg = 0.0
-                for title, idx, b in significant:
-                    x = 1
-                    for i in idx:
-                        x *= row[i]
-                    y_reg += b * x
-                s_ad += (means[j] - y_reg) ** 2
-            d_ad = p * s_ad / (n - l_count)
-            f_value = d_ad / d
-            f_crit = FISHER_CRIT.get((n - l_count, n * (p - 1)))
-            log(f"  Fisher: D_ad = {d_ad:.6f}, D = {d:.6f}, F = {f_value:.4f}, F crit = {f_crit}"
-                f"  -> {'adequate' if f_crit and f_value < f_crit else 'not adequate'}")
-        else:
-            log("  all coefficients are significant, adequacy check is not needed")
-        equation = " ".join(f"{b:+.4f}*x{''.join(str(i + 1) for i in idx)}" if idx else f"{b:.4f}"
-                            for title, idx, b in significant)
-        log(f"  regression: y = {equation}")
+            log(f"  {title:<5} = {b:10.4f}")
+        linear = coefs[:len(FACTORS) + 1]
+        ys_reg = []
+        for row in plan:
+            ys_reg.append(linear[0][2] + sum(b * row[idx[0]] for title, idx, b in linear[1:]))
+        r_index = correlation_index(means, ys_reg)
+        equation = " ".join(f"{b:+.4f}*x{idx[0] + 1}" if idx else f"{b:.4f}" for title, idx, b in linear)
+        log(f"  linear regression: y = {equation}, correlation index R = {r_index:.4f}")
 
 
 def check_period_study(pool, p):
@@ -256,9 +253,7 @@ def check_period_study(pool, p):
         y_mean = st.mean(ys)
         b1 = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, ys)) / sum((x - x_mean) ** 2 for x in xs)
         b0 = y_mean - b1 * x_mean
-        s_res = sum((y - (b0 + b1 * x)) ** 2 for x, y in zip(xs, ys))
-        s_all = sum((y - y_mean) ** 2 for y in ys)
-        r_index = math.sqrt(1 - s_res / s_all)
+        r_index = correlation_index(ys, [b0 + b1 * x for x in xs])
         log(f"{name}: y = {b0:.4f} + {b1:.4f}*T_check, correlation index R = {r_index:.4f}")
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
@@ -290,11 +285,11 @@ def anova_study(pool, p):
         d_fact = s_fact / (q - 1)
         d_res = s_res / (q * (p - 1))
         f_value = d_fact / d_res
-        f_crit = FISHER_CRIT.get((q - 1, q * (p - 1)))
+        f_crit = fisher_crit(q - 1, q * (p - 1))
         level_text = "  ".join(f"{REPAIR_TIMES[k]:.0f} s: {means[k]:.4f}" for k in range(q))
         log(f"{name}: {level_text}")
         log(f"   S_fact = {s_fact:.6f}, S_res = {s_res:.6f}, d_fact = {d_fact:.6f}, d_res = {d_res:.6f},"
-            f" F = {f_value:.4f}, F crit = {f_crit} -> {'significant' if f_crit and f_value > f_crit else 'not significant'}")
+            f" F = {f_value:.4f}, F crit = {f_crit:.4f} -> {'significant' if f_value > f_crit else 'not significant'}")
 
 
 def proposals_study(pool, p):

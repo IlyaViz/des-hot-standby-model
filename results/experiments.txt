@@ -1,65 +1,78 @@
 
 =============== 1. TRANSIENT PERIOD ===============
-runs = 5, check every 10000 s up to 600000 s, eps = {'mean_stay': 1.0, 'lost_per_failure': 0.1}
+runs = 5, check every 100000 s up to 10000000 s, eps = 1 % of the mean: mean_stay = 0.2301, lost_per_failure = 0.0187
 mean_stay: max difference between runs
-   t =   10000 s   diff = 6.1504   values:  20.0211  25.6489  26.1714  25.5714  21.2474
-   t =   20000 s   diff = 4.1701   values:  21.6893  24.2543  25.8594  23.6875  22.3292
-   t =   30000 s   diff = 2.9470   values:  22.1867  23.5220  25.0837  24.2432  22.1366
-   t =   40000 s   diff = 1.9850   values:  22.5628  23.2712  24.5478  23.6628  22.6616
-   t =   50000 s   diff = 1.8977   values:  22.4441  22.9857  24.3418  23.7097  23.1241
-   t =  100000 s   diff = 1.8238   values:  22.0639  23.0932  23.8877  23.3383  22.7138
-   t =  150000 s   diff = 1.1111   values:  22.6428  22.9712  23.7217  22.8335  22.6105
-   t =  200000 s   diff = 1.1028   values:  22.8108  22.4981  23.6009  22.8872  22.9153
-   t =  250000 s   diff = 0.9685   values:  22.5301  22.5444  23.4986  22.7683  22.8636
-   t =  300000 s   diff = 0.8646   values:  22.5487  22.7156  23.4133  22.7058  22.7809
-   t =  350000 s   diff = 0.6956   values:  22.6155  22.7142  23.2856  22.5900  22.7889
-   t =  400000 s   diff = 0.5417   values:  22.5861  22.9077  23.1279  22.6330  22.8352
-   t =  450000 s   diff = 0.4411   values:  22.6659  22.9306  23.1070  22.7082  22.8952
-   t =  500000 s   diff = 0.4595   values:  22.6793  22.8353  23.1388  22.6827  22.8602
-   t =  550000 s   diff = 0.5030   values:  22.7476  22.8367  23.1176  22.6146  22.8982
-   t =  600000 s   diff = 0.3732   values:  22.8226  22.7913  23.1082  22.7350  22.9333
-   T for mean_stay = 240000 s
+   t =   100000 s   diff = 1.8238   values:  22.0639  23.0932  23.8877  23.3383  22.7138
+   t =   200000 s   diff = 1.0356   values:  22.8108  22.5653  23.6009  22.8872  22.9153
+   t =   300000 s   diff = 0.8646   values:  22.5487  22.7156  23.4133  22.7058  22.7809
+   t =   500000 s   diff = 0.4595   values:  22.6793  22.8353  23.1388  22.6827  22.8602
+   t =  1000000 s   diff = 0.2604   values:  22.9469  22.7923  22.9961  22.8913  23.0527
+   t =  1500000 s   diff = 0.3096   values:  23.0032  22.7718  23.0814  22.7967  23.0016
+   t =  2000000 s   diff = 0.2500   values:  22.9521  22.8109  23.0609  22.8430  23.0418
+   t =  2500000 s   diff = 0.2917   values:  23.0363  22.9135  23.1042  22.8126  22.9668
+   t =  3000000 s   diff = 0.3794   values:  22.9792  22.8926  23.2023  22.8229  22.9767
+   t =  3500000 s   diff = 0.3610   values:  22.9902  22.8396  23.2007  22.8724  22.9502
+   t =  4000000 s   diff = 0.3125   values:  22.9667  22.8193  23.1318  22.8794  22.9561
+   t =  4500000 s   diff = 0.2771   values:  22.9808  22.8068  23.0840  22.9232  22.9601
+   t =  5000000 s   diff = 0.2572   values:  22.9905  22.8319  23.0891  22.9314  22.9506
+   t =  5500000 s   diff = 0.2525   values:  22.9759  22.8394  23.0919  22.9104  22.9923
+   t =  6000000 s   diff = 0.2590   values:  23.0164  22.8379  23.0969  22.9015  22.9655
+   t =  6500000 s   diff = 0.2074   values:  23.0408  22.8515  23.0589  22.9441  22.9529
+   t =  7000000 s   diff = 0.1807   values:  23.0344  22.8820  23.0627  22.9457  22.9779
+   t =  7500000 s   diff = 0.1862   values:  23.0416  22.8917  23.0779  22.9205  22.9902
+   t =  8000000 s   diff = 0.1736   values:  23.0341  22.8923  23.0659  22.9228  22.9781
+   t =  8500000 s   diff = 0.1491   values:  23.0291  22.9022  23.0513  22.9536  22.9864
+   t =  9000000 s   diff = 0.1527   values:  23.0140  22.9245  23.0772  22.9654  23.0051
+   t =  9500000 s   diff = 0.1352   values:  23.0060  22.9498  23.0850  22.9636  23.0081
+   t = 10000000 s   diff = 0.1298   values:  23.0075  22.9797  23.0879  22.9581  23.0164
+   T for mean_stay = 6300000 s
 lost_per_failure: max difference between runs
-   t =   10000 s   diff = 0.1667   values:   1.8333   1.7917   1.9583   1.7917   1.9130
-   t =   20000 s   diff = 0.2549   values:   1.9149   1.7660   2.0208   1.7708   1.8936
-   t =   30000 s   diff = 0.2250   values:   1.9014   1.8028   2.0278   1.8056   1.8857
-   t =   40000 s   diff = 0.2105   values:   1.8842   1.8211   2.0316   1.8229   1.8511
-   t =   50000 s   diff = 0.1681   values:   1.8824   1.7815   1.9496   1.8000   1.8729
-   t =  100000 s   diff = 0.1005   values:   1.8739   1.8109   1.9114   1.8536   1.8692
-   t =  150000 s   diff = 0.1309   values:   1.8796   1.7961   1.9270   1.8496   1.8736
-   t =  200000 s   diff = 0.1271   values:   1.8803   1.7887   1.9158   1.8661   1.8550
-   t =  250000 s   diff = 0.1100   values:   1.8775   1.8007   1.9106   1.8876   1.8655
-   t =  300000 s   diff = 0.0891   values:   1.8713   1.8154   1.9045   1.8643   1.8573
-   t =  350000 s   diff = 0.0703   values:   1.8657   1.8189   1.8893   1.8621   1.8503
-   t =  400000 s   diff = 0.0438   values:   1.8522   1.8290   1.8728   1.8699   1.8512
-   t =  450000 s   diff = 0.0483   values:   1.8619   1.8366   1.8849   1.8638   1.8611
-   t =  500000 s   diff = 0.0535   values:   1.8648   1.8354   1.8889   1.8641   1.8615
-   t =  550000 s   diff = 0.0486   values:   1.8696   1.8374   1.8860   1.8598   1.8642
-   t =  600000 s   diff = 0.0438   values:   1.8754   1.8383   1.8821   1.8644   1.8636
-   T for lost_per_failure = 290000 s
-chosen modeling time T = 290000 s (used TIME_MOD = 300000 s, warm-up = 1000 s)
+   t =   100000 s   diff = 0.1005   values:   1.8739   1.8109   1.9114   1.8536   1.8692
+   t =   200000 s   diff = 0.1271   values:   1.8803   1.7887   1.9158   1.8661   1.8550
+   t =   300000 s   diff = 0.0891   values:   1.8713   1.8154   1.9045   1.8643   1.8573
+   t =   500000 s   diff = 0.0535   values:   1.8648   1.8354   1.8889   1.8641   1.8615
+   t =  1000000 s   diff = 0.0281   values:   1.8741   1.8509   1.8790   1.8728   1.8582
+   t =  1500000 s   diff = 0.0378   values:   1.8723   1.8577   1.8901   1.8638   1.8523
+   t =  2000000 s   diff = 0.0318   values:   1.8692   1.8616   1.8921   1.8659   1.8604
+   t =  2500000 s   diff = 0.0289   values:   1.8741   1.8609   1.8898   1.8667   1.8632
+   t =  3000000 s   diff = 0.0275   values:   1.8763   1.8614   1.8890   1.8699   1.8626
+   t =  3500000 s   diff = 0.0255   values:   1.8710   1.8637   1.8884   1.8674   1.8629
+   t =  4000000 s   diff = 0.0230   values:   1.8701   1.8645   1.8851   1.8691   1.8621
+   t =  4500000 s   diff = 0.0212   values:   1.8702   1.8642   1.8842   1.8719   1.8630
+   t =  5000000 s   diff = 0.0197   values:   1.8704   1.8650   1.8821   1.8704   1.8624
+   t =  5500000 s   diff = 0.0178   values:   1.8696   1.8633   1.8811   1.8710   1.8645
+   t =  6000000 s   diff = 0.0179   values:   1.8724   1.8647   1.8826   1.8705   1.8651
+   t =  6500000 s   diff = 0.0128   values:   1.8721   1.8656   1.8783   1.8722   1.8661
+   t =  7000000 s   diff = 0.0131   values:   1.8733   1.8667   1.8796   1.8721   1.8665
+   t =  7500000 s   diff = 0.0125   values:   1.8742   1.8683   1.8793   1.8705   1.8667
+   t =  8000000 s   diff = 0.0119   values:   1.8740   1.8681   1.8786   1.8716   1.8667
+   t =  8500000 s   diff = 0.0127   values:   1.8744   1.8680   1.8792   1.8718   1.8665
+   t =  9000000 s   diff = 0.0131   values:   1.8740   1.8689   1.8820   1.8722   1.8688
+   t =  9500000 s   diff = 0.0136   values:   1.8732   1.8698   1.8829   1.8726   1.8693
+   t = 10000000 s   diff = 0.0131   values:   1.8723   1.8714   1.8833   1.8707   1.8702
+   T for lost_per_failure = 5400000 s
+chosen modeling time T = 6300000 s (used TIME_MOD = 7000000 s, warm-up = 1000 s)
 
 =============== 2. NUMBER OF RUNS ===============
-mean_stay: mean = 22.9531, sigma = 0.2980, eps = 0.2295, p = 20*(sigma/eps)^2 = 33.71
-lost_per_failure: mean = 1.8719, sigma = 0.0228, eps = 0.0187, p = 20*(sigma/eps)^2 = 29.74
-number of runs p = 34
+mean_stay: mean = 23.0283, sigma = 0.05039, eps = 0.2303, p = 20*(sigma/eps)^2 = 0.96
+lost_per_failure: mean = 1.8734, sigma = 0.00481, eps = 0.0187, p = 20*(sigma/eps)^2 = 1.32
+number of runs by formula = 2, used p = 5 (not less than 5)
 
 =============== 3. RESULTS FOR BASE PARAMETERS ===============
-p = 34 runs, T = 300000 s each
-mean_stay            mean =    22.9711  sigma =   0.3412  min =    22.3830  max =    23.6422  eps = 0.2617
-lost_per_failure     mean =     1.8721  sigma =   0.0225  min =     1.8331  max =     1.9111  eps = 0.0172
-slowed_per_failure   mean =    17.6076  sigma =   0.4167  min =    16.8742  max =    18.5062  eps = 0.3196
-lost_on_arrival      mean =     1.5696  sigma =   0.0257  min =     1.5189  max =     1.6141  eps = 0.0197
-lost_in_processing   mean =     0.3025  sigma =   0.0179  min =     0.2654  max =     0.3450  eps = 0.0137
-failures_per_hour    mean =     8.5697  sigma =   0.0163  min =     8.5365  max =     8.6087  eps = 0.0125
-lost_per_hour        mean =    16.0431  sigma =   0.1808  min =    15.7365  max =    16.3505  eps = 0.1387
-slowed_per_hour      mean =   150.8896  sigma =   3.4481  min =   144.8585  max =   158.2000  eps = 2.6446
-lost_share           mean =     0.0455  sigma =   0.0006  min =     0.0446  max =     0.0465  eps = 0.0004
-detect_delay         mean =    15.0705  sigma =   0.3296  min =    14.1601  max =    15.7608  eps = 0.2528
-no_control_time      mean =    20.0701  sigma =   0.3298  min =    19.1601  max =    20.7608  eps = 0.2529
-main_share           mean =     0.7142  sigma =   0.0006  min =     0.7131  max =     0.7161  eps = 0.0005
-reserve_share        mean =     0.2380  sigma =   0.0004  min =     0.2371  max =     0.2391  eps = 0.0003
-no_control_share     mean =     0.0478  sigma =   0.0007  min =     0.0458  max =     0.0492  eps = 0.0006
+p = 5 runs, T = 7000000 s each
+mean_stay            mean =    23.0352  sigma =   0.0656  min =    22.9456  max =    23.1088  eps = 0.1313
+lost_per_failure     mean =     1.8706  sigma =   0.0067  min =     1.8650  max =     1.8792  eps = 0.0134
+lost_on_arrival      mean =     1.5701  sigma =   0.0070  min =     1.5604  max =     1.5787  eps = 0.0140
+lost_in_processing   mean =     0.3005  sigma =   0.0030  min =     0.2967  max =     0.3047  eps = 0.0060
+slowed_per_failure   mean =    17.5742  sigma =   0.1298  min =    17.4627  max =    17.7460  eps = 0.2597
+failures_per_hour    mean =     8.5720  sigma =   0.0028  min =     8.5687  max =     8.5749  eps = 0.0056
+lost_per_hour        mean =    16.0346  sigma =   0.0569  min =    15.9858  max =    16.1020  eps = 0.1138
+slowed_per_hour      mean =   150.6459  sigma =   1.1073  min =   149.6777  max =   152.0605  eps = 2.2145
+detect_delay         mean =    14.9986  sigma =   0.0946  min =    14.8866  max =    15.1491  eps = 0.1891
+no_control_time      mean =    19.9986  sigma =   0.0946  min =    19.8866  max =    20.1491  eps = 0.1891
+main_share           mean =     0.7143  sigma =   0.0002  min =     0.7140  max =     0.7146  eps = 0.0004
+reserve_share        mean =     0.2381  sigma =   0.0001  min =     0.2380  max =     0.2382  eps = 0.0001
+no_control_share     mean =     0.0476  sigma =   0.0002  min =     0.0473  max =     0.0480  eps = 0.0004
 
 =============== 4. FULL FACTORIAL EXPERIMENT 2^3 ===============
 factor check_period: X0 = 30.0, delta = 10.0, levels 20.0 / 40.0
@@ -67,60 +80,67 @@ factor switch_time: X0 = 5.0, delta = 2.0, levels 3.0 / 7.0
 factor process_time: X0 = 3.0, delta = 1.0, levels 2.0 / 4.0
 
 response: mean_stay
-  1: x = [-1, -1, -1]  y = 20.0274  D = 0.008759
-  2: x = [1, -1, -1]  y = 24.4093  D = 0.144712
-  3: x = [-1, 1, -1]  y = 20.1398  D = 0.014444
-  4: x = [1, 1, -1]  y = 25.8058  D = 0.180825
-  5: x = [-1, -1, 1]  y = 20.0229  D = 0.011466
-  6: x = [1, -1, 1]  y = 25.2563  D = 0.121602
-  7: x = [-1, 1, 1]  y = 20.3574  D = 0.012402
-  8: x = [1, 1, 1]  y = 26.5838  D = 0.169401
-  Cochran: G = 0.2725, G crit = 0.206  -> variances are not equal, regression is not built
+  1: x = [-1, -1, -1]  y = 20.0143  D = 0.00031514
+  2: x = [1, -1, -1]  y = 24.4538  D = 0.02902336
+  3: x = [-1, 1, -1]  y = 20.1029  D = 0.00095407
+  4: x = [1, 1, -1]  y = 25.7612  D = 0.00448692
+  5: x = [-1, -1, 1]  y = 20.0157  D = 0.00024995
+  6: x = [1, -1, 1]  y = 25.2485  D = 0.00277433
+  7: x = [-1, 1, 1]  y = 20.3889  D = 0.00068558
+  8: x = [1, 1, 1]  y = 26.5273  D = 0.00729759
+  Cochran: G = 0.6339, G crit = 0.3910  -> variances are not equal
+  b0    =    22.8141
+  b1    =     2.6836
+  b2    =     0.3810
+  b3    =     0.2310
+  b12   =     0.2655
+  b13   =     0.1592
+  b23   =     0.0320
+  b123  =    -0.0392
+  linear regression: y = 22.8141 +2.6836*x1 +0.3810*x2 +0.2310*x3, correlation index R = 0.9934
 
 response: lost_per_failure
-  1: x = [-1, -1, -1]  y = 1.4300  D = 0.000456
-  2: x = [1, -1, -1]  y = 1.9262  D = 0.000475
-  3: x = [-1, 1, -1]  y = 1.6865  D = 0.000265
-  4: x = [1, 1, -1]  y = 2.0822  D = 0.000390
-  5: x = [-1, -1, 1]  y = 1.5648  D = 0.000566
-  6: x = [1, -1, 1]  y = 2.0476  D = 0.000475
-  7: x = [-1, 1, 1]  y = 1.8011  D = 0.000320
-  8: x = [1, 1, 1]  y = 2.1944  D = 0.000739
-  Cochran: G = 0.2004, G crit = 0.206  -> reproducible
-  b0    =     1.8416   t =   1415.01   significant
-  b1    =     0.2210   t =    169.80   significant
-  b2    =     0.0994   t =     76.41   significant
-  b3    =     0.0604   t =     46.40   significant
-  b12   =    -0.0237   t =     18.23   significant
-  b13   =    -0.0020   t =      1.51   not significant
-  b23   =    -0.0037   t =      2.82   significant
-  b123  =     0.0014   t =      1.07   not significant
-  Student t crit = 1.969
-  Fisher: D_ad = 0.000785, D = 0.000461, F = 1.7049, F crit = 3.03  -> adequate
-  regression: y = 1.8416 +0.2210*x1 +0.0994*x2 +0.0604*x3 -0.0237*x12 -0.0037*x23
+  1: x = [-1, -1, -1]  y = 1.4350  D = 0.00000969
+  2: x = [1, -1, -1]  y = 1.9286  D = 0.00007347
+  3: x = [-1, 1, -1]  y = 1.6955  D = 0.00000749
+  4: x = [1, 1, -1]  y = 2.0836  D = 0.00001027
+  5: x = [-1, -1, 1]  y = 1.5716  D = 0.00000341
+  6: x = [1, -1, 1]  y = 2.0423  D = 0.00001539
+  7: x = [-1, 1, 1]  y = 1.8052  D = 0.00000603
+  8: x = [1, 1, 1]  y = 2.1924  D = 0.00002114
+  Cochran: G = 0.5002, G crit = 0.3910  -> variances are not equal
+  b0    =     1.8443
+  b1    =     0.2175
+  b2    =     0.0999
+  b3    =     0.0586
+  b12   =    -0.0236
+  b13   =    -0.0030
+  b23   =    -0.0040
+  b123  =     0.0027
+  linear regression: y = 1.8443 +0.2175*x1 +0.0999*x2 +0.0586*x3, correlation index R = 0.9952
 
 =============== 5. INFLUENCE OF CHECK PERIOD ===============
-check period =   5 s   mean stay =  19.9548   lost per failure =  1.0516   lost per hour =   9.2875   slowed per hour =   18.3245
-check period =  10 s   mean stay =  19.9877   lost per failure =  1.3057   lost per hour =  11.4714   slowed per hour =   58.3280
-check period =  15 s   mean stay =  19.9522   lost per failure =  1.5124   lost per hour =  13.2020   slowed per hour =   92.3214
-check period =  20 s   mean stay =  20.0538   lost per failure =  1.6331   lost per hour =  14.1659   slowed per hour =  112.0616
-check period =  30 s   mean stay =  23.0079   lost per failure =  1.8716   lost per hour =  16.0477   slowed per hour =  151.1860
-check period =  40 s   mean stay =  25.4933   lost per failure =  2.0629   lost per hour =  17.5531   slowed per hour =  181.4794
-check period =  50 s   mean stay =  30.2762   lost per failure =  2.3275   lost per hour =  19.5333   slowed per hour =  223.4752
-check period =  60 s   mean stay =  37.4857   lost per failure =  2.6502   lost per hour =  21.9304   slowed per hour =  273.8954
-mean_stay: y = 15.7902 + 0.3039*T_check, correlation index R = 0.9390
-lost_per_failure: y = 1.0322 + 0.0268*T_check, correlation index R = 0.9928
+check period =   5 s   mean stay =  19.9899   lost per failure =  1.0494   lost per hour =   9.2712   slowed per hour =   18.3186
+check period =  10 s   mean stay =  19.9878   lost per failure =  1.3006   lost per hour =  11.4188   slowed per hour =   57.3671
+check period =  15 s   mean stay =  19.9849   lost per failure =  1.5116   lost per hour =  13.1891   slowed per hour =   92.2520
+check period =  20 s   mean stay =  20.0464   lost per failure =  1.6346   lost per hour =  14.1796   slowed per hour =  112.3762
+check period =  30 s   mean stay =  23.0544   lost per failure =  1.8733   lost per hour =  16.0604   slowed per hour =  151.2660
+check period =  40 s   mean stay =  25.4780   lost per failure =  2.0642   lost per hour =  17.5550   slowed per hour =  181.7816
+check period =  50 s   mean stay =  30.2850   lost per failure =  2.3339   lost per hour =  19.5792   slowed per hour =  224.5255
+check period =  60 s   mean stay =  37.3781   lost per failure =  2.6426   lost per hour =  21.8755   slowed per hour =  272.7449
+mean_stay: y = 15.8366 + 0.3022*T_check, correlation index R = 0.9395
+lost_per_failure: y = 1.0310 + 0.0268*T_check, correlation index R = 0.9928
 
 =============== 6. ANOVA: REPAIR TIME ===============
-mean_stay: 50 s: 22.9345  100 s: 23.0553  150 s: 22.9862
-   S_fact = 0.249494, S_res = 9.969927, d_fact = 0.124747, d_res = 0.100706, F = 1.2387, F crit = 3.0882 -> not significant
-lost_per_failure: 50 s: 1.8735  100 s: 1.8713  150 s: 1.8699
-   S_fact = 0.000224, S_res = 0.056620, d_fact = 0.000112, d_res = 0.000572, F = 0.1959, F crit = 3.0882 -> not significant
-lost_per_hour: 50 s: 18.2330  100 s: 16.0438  150 s: 14.3235
-   S_fact = 261.077221, S_res = 3.572803, d_fact = 130.538610, d_res = 0.036089, F = 3617.1383, F crit = 3.0882 -> significant
+mean_stay: 50 s: 22.9953  100 s: 23.0163  150 s: 22.9671
+   S_fact = 0.006105, S_res = 0.035390, d_fact = 0.003053, d_res = 0.002949, F = 1.0351, F crit = 3.8853 -> not significant
+lost_per_failure: 50 s: 1.8688  100 s: 1.8711  150 s: 1.8714
+   S_fact = 0.000021, S_res = 0.000372, d_fact = 0.000010, d_res = 0.000031, F = 0.3373, F crit = 3.8853 -> not significant
+lost_per_hour: 50 s: 18.1859  100 s: 16.0338  150 s: 14.3351
+   S_fact = 37.242958, S_res = 0.024118, d_fact = 18.621479, d_res = 0.002010, F = 9265.3514, F crit = 3.8853 -> significant
 
 =============== 7. PROPOSALS (TRIAL RUNS) ===============
-base: mean_stay = 23.1364 (+0.0 %)  lost_per_failure = 1.8740 (+0.0 %)  lost_per_hour = 16.0658 (+0.0 %)  slowed_per_hour = 151.4459 (+0.0 %)
-check period 10 s: mean_stay = 20.0448 (-13.4 %)  lost_per_failure = 1.3051 (-30.4 %)  lost_per_hour = 11.4668 (-28.6 %)  slowed_per_hour = 58.1707 (-61.6 %)
-switch time 1 s: mean_stay = 21.1563 (-8.6 %)  lost_per_failure = 1.6084 (-14.2 %)  lost_per_hour = 13.9198 (-13.4 %)  slowed_per_hour = 115.7791 (-23.6 %)
-check period 10 s + switch time 1 s: mean_stay = 19.9388 (-13.8 %)  lost_per_failure = 0.9014 (-51.9 %)  lost_per_hour = 7.9964 (-50.2 %)  slowed_per_hour = 15.6208 (-89.7 %)
+base: mean_stay = 23.0177 (+0.0 %)  lost_per_failure = 1.8716 (+0.0 %)  lost_per_hour = 16.0412 (+0.0 %)  slowed_per_hour = 150.9852 (+0.0 %)
+check period 10 s: mean_stay = 20.0072 (-13.1 %)  lost_per_failure = 1.2975 (-30.7 %)  lost_per_hour = 11.3934 (-29.0 %)  slowed_per_hour = 57.1191 (-62.2 %)
+switch time 1 s: mean_stay = 21.1709 (-8.0 %)  lost_per_failure = 1.6062 (-14.2 %)  lost_per_hour = 13.9041 (-13.3 %)  slowed_per_hour = 115.4368 (-23.5 %)
+check period 10 s + switch time 1 s: mean_stay = 19.9975 (-13.1 %)  lost_per_failure = 0.8995 (-51.9 %)  lost_per_hour = 7.9750 (-50.3 %)  slowed_per_hour = 15.2396 (-89.9 %)

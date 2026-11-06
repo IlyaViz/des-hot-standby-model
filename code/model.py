@@ -22,7 +22,7 @@ PLACE_TITLES = {
     "P3": "Керуючий сигнал отримано",
     "P4": "Дані надійшли до АСУ",
     "P5": "Дані оброблено основним",
-    "P6": "Пропущені дані",
+    "P6": "Пропущені дані при надходженні",
     "P7": "Основний керує процесом",
     "P8": "Основний справний",
     "P9": "Відмова не виявлена",
@@ -32,6 +32,8 @@ PLACE_TITLES = {
     "P13": "Резерв підключився",
     "P14": "Кількість відмов",
     "P15": "Основний відновлено",
+    "P16": "Кількість перебувань у загальмованому стані",
+    "P17": "Пропущені дані під час обробки",
 }
 
 TRANSITION_TITLES = {
@@ -91,6 +93,7 @@ def build_net(params):
     ArcIn(p["P1"], t["T2"])
     ArcOut(t["T2"], p["P2"])
     ArcOut(t["T2"], p["P4"])
+    ArcOut(t["T2"], p["P16"])
 
     ArcIn(p["P2"], t["T3"])
     ArcOut(t["T3"], p["P2"])
@@ -117,7 +120,7 @@ def build_net(params):
     ArcOut(t["T8"], p["P3"])
 
     ArcIn(p["P5"], t["T9"])
-    ArcOut(t["T9"], p["P6"])
+    ArcOut(t["T9"], p["P17"])
 
     ArcIn(p["P8"], t["T10"])
     ArcOut(t["T10"], p["P9"])
@@ -158,27 +161,25 @@ def get_results(net, sim):
     t = {tr.name: tr for tr in net.transitions}
     time = sim.stat_time
     failures = p["P14"].count()
-    lost = p["P6"].count()
-    arrived = t["T5"].quantity + t["T6"].quantity + t["T7"].quantity
-    stays = t["T2"].quantity
+    lost_on_arrival = p["P6"].count()
+    lost_in_processing = p["P17"].count()
+    lost = lost_on_arrival + lost_in_processing
+    stays = p["P16"].count()
     slowed_time = t["T2"].busy_sum + t["T3"].busy_sum
     no_control_time = p["P9"].mark_sum + t["T13"].busy_sum
     return {
         "time": time,
         "failures": failures,
         "lost": lost,
-        "arrived": arrived,
         "stays": stays,
         "mean_stay": slowed_time / stays if stays else 0.0,
         "lost_per_failure": lost / failures if failures else 0.0,
-        "lost_on_arrival": t["T7"].quantity / failures if failures else 0.0,
-        "lost_in_processing": t["T9"].quantity / failures if failures else 0.0,
+        "lost_on_arrival": lost_on_arrival / failures if failures else 0.0,
+        "lost_in_processing": lost_in_processing / failures if failures else 0.0,
         "slowed_per_failure": slowed_time / failures if failures else 0.0,
         "failures_per_hour": 3600 * failures / time,
         "lost_per_hour": 3600 * lost / time,
         "slowed_per_hour": 3600 * slowed_time / time,
-        "slowed_share": slowed_time / time,
-        "lost_share": lost / arrived if arrived else 0.0,
         "detect_delay": p["P9"].mark_sum / failures if failures else 0.0,
         "no_control_time": no_control_time / failures if failures else 0.0,
         "main_share": p["P7"].mark_sum / time,
@@ -187,14 +188,16 @@ def get_results(net, sim):
         "main_load": t["T5"].busy_sum / time,
         "reserve_load": t["T6"].busy_sum / time,
         "max_marks": {pl.name: pl.max_mark for pl in net.places},
+        "max_channels": max(tr.max_channels for tr in net.transitions),
         "events": sim.events,
+        "entries": sim.entries,
     }
 
 
-def run_model(params, time_mod, seed, warmup=0.0, protocol_time=0.0):
+def run_model(params, time_mod, seed, warmup=0.0, protocol_time=0.0, sim_class=PetriSim):
     random.seed(seed)
     net = build_net(params)
-    sim = PetriSim(net, protocol_time)
+    sim = sim_class(net, protocol_time)
     sim.go(time_mod, warmup)
     return get_results(net, sim)
 
@@ -203,7 +206,7 @@ def print_results(r):
     print("\n-------------RESULTS-------------")
     print(f"modeling time (without warm-up), s       = {r['time']:.1f}")
     print(f"number of failures                       = {r['failures']}")
-    print(f"data sets arrived                        = {r['arrived']}")
+    print(f"stays in slowed state                    = {r['stays']}")
     print(f"data sets lost                           = {r['lost']}")
     print(f"1) mean stay in slowed state, s          = {r['mean_stay']:.4f}")
     print(f"2) mean lost data sets per failure       = {r['lost_per_failure']:.4f}")
@@ -213,7 +216,6 @@ def print_results(r):
     print(f"   failures per hour                     = {r['failures_per_hour']:.4f}")
     print(f"   lost data sets per hour               = {r['lost_per_hour']:.4f}")
     print(f"   slowed time per hour, s               = {r['slowed_per_hour']:.4f}")
-    print(f"   share of lost data sets               = {100 * r['lost_share']:.4f} %")
     print(f"   mean failure detection delay, s       = {r['detect_delay']:.4f}")
     print(f"   mean time without control, s          = {r['no_control_time']:.4f}")
     print(f"   share of time main computer controls  = {r['main_share']:.4f}")
