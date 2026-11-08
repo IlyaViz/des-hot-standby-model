@@ -11,38 +11,56 @@ input variables:
   8  failures 600+-60 s              10+-2     20+-4         3        30          5    600+-60        100
   9  repair time 200 s               10+-2     20+-4         3        30          5    300+-30        200
  10  data 15+-3 s, slow 30+-6 s      15+-3     30+-6         3        30          5    300+-30        100
- 11  check 1 s, switch 0 s           10+-2     20+-4         3         1          0    300+-30        100
- 12  no failures                     10+-2     20+-4         3        30          5        inf        100
+ 11  data interval deterministic     10+-0     20+-0         3        30          5    300+-30        100
+ 12  failure time deterministic      10+-2     20+-4         3        30          5     300+-0        100
+ 13  no failures                     10+-2     20+-4         3        30          5        1e9        100
 output characteristics:
  no   fail/h  lost/fail   stay, s   lost/h  slow/h, s  detect, s  reserve  no ctrl  max M  max |E|
-  1    8.571     1.8760    23.098   16.079    151.751     15.028   0.2381   0.0477      1        1
-  2    8.780     1.3002    19.988   11.416     57.030      4.987   0.2439   0.0244      1        1
-  3    8.275     2.6418    37.248   21.861    272.633     29.991   0.2298   0.0804      1        1
-  4    8.656     1.6101    21.207   13.937    115.823     15.004   0.2404   0.0385      1        1
-  5    8.278     2.6227    32.476   21.711    268.841     14.833   0.2299   0.0801      1        1
-  6    8.568     1.7465    22.016   14.965    132.596     15.133   0.2380   0.0479      1        1
-  7    8.570     2.0607    24.618   17.661    181.797     14.993   0.2381   0.0476      1        1
-  8    5.004     1.8790    23.110    9.402     88.604     15.005   0.1390   0.0278      1        1
-  9    6.921     1.8822    23.168   13.026    123.347     15.085   0.3845   0.0386      1        1
- 10    8.570     1.4585    30.018   12.499    132.922     14.990   0.2381   0.0476      1        1
- 11    8.994     0.3508     0.000    3.155      0.000      0.498   0.2498   0.0012      1        1
- 12    0.000     0.0000     0.000    0.000      0.000      0.000   0.0000   0.0000      1        1
+  1    8.570     1.8710    23.109   16.034    150.957     15.080   0.2380   0.0478      1        1
+  2    8.777     1.3001    19.961   11.411     57.578      4.997   0.2438   0.0244      1        1
+  3    8.279     2.6410    37.314   21.865    271.984     29.987   0.2300   0.0805      1        1
+  4    8.652     1.6105    21.218   13.934    116.330     15.024   0.2403   0.0385      1        1
+  5    8.272     2.6329    32.614   21.781    269.800     14.957   0.2298   0.0803      1        1
+  6    8.571     1.7338    22.027   14.860    130.777     14.938   0.2381   0.0475      1        1
+  7    8.571     2.0622    24.648   17.674    182.221     14.973   0.2381   0.0476      1        1
+  8    5.000     1.8696    23.162    9.348     88.125     14.984   0.1389   0.0278      1        1
+  9    6.923     1.8764    23.131   12.991    122.486     15.082   0.3846   0.0386      1        1
+ 10    8.573     1.4554    30.042   12.477    131.778     14.985   0.2381   0.0476      1        1
+ 11    8.577     1.8678    22.623   16.020    148.866     15.012   0.2382   0.0477      1        1
+ 12    8.571     1.9989    19.990   17.133    171.148     15.000   0.2381   0.0476      1        1
+ 13    0.000          -         -    0.000      0.000          -   0.0000   0.0000      1        1
 
 =============== ANALYTIC CHECK (base parameters) ===============
-failures_per_hour    expected =    8.5714   model =    8.5708   error = 0.01 %
-detect_delay         expected =   15.0000   model =   15.0283   error = 0.19 %
-reserve_share        expected =    0.2381   model =    0.2381   error = 0.01 %
-no_control_share     expected =    0.0476   model =    0.0477   error = 0.13 %
+failures_per_hour    expected =    8.5714   model =    8.5697   error = 0.02 %
+detect_delay         expected =   15.0000   model =   15.0796   error = 0.53 %
+reserve_share        expected =    0.2381   model =    0.2380   error = 0.02 %
+no_control_share     expected =    0.0476   model =    0.0478   error = 0.38 %
+
+=============== RANDOM NUMBER GENERATOR CHECK ===============
+unif(10, 2), n = 100000: mean = 9.9962 (expected 10.0000), variance = 1.3324 (expected 1.3333), min = 8.0000, max = 11.9999
+frequencies in 10 equal intervals: [9963, 10099, 10094, 10035, 9848, 10120, 9967, 9963, 10006, 9905]
+chi-square = 7.025, critical value (alpha = 0.05, 9 degrees of freedom) = 16.919
 
 =============== RUN TIME OF THE ALGORITHM ===============
-      T, s     steps   entries   time, s     steps/s
-   1000000    315114    315117     3.363       93712
-   2000000    629916    629920     6.497       96950
-   3000000    944606    944609     9.183      102865
-   4000000   1259422   1259425    12.740       98856
-   5000000   1574369   1574373    16.545       95158
+expected steps per second: data 0.2714 + checks 0.0643 + failures 0.0143 = 0.3500
+modeling time is changed, mean run time of 3 runs:
+      T, s     steps   entries   time, s     steps/s   steps/T
+   1000000    345735    345739     2.310      149675    0.3457
+   2000000    691495    691498     4.651      148691    0.3457
+   3000000   1037108   1037112     7.022      147699    0.3457
+   4000000   1382805   1382808     9.556      144710    0.3457
+   5000000   1728492   1728495    11.778      146754    0.3457
+
+size of the net is changed (k independent copies of the net, T = 200000 s, mean run time of 3 runs):
+   k   |P|   |T|     steps   time, s  time/k^2
+   1    19    18     69217     0.462    0.4623
+   2    38    36    125851     1.566    0.3916
+   3    57    54    181897     3.153    0.3503
+   4    76    72    237912     5.278    0.3299
+   6   114   108    349467    11.443    0.3179
+   8   152   144    460882    19.773    0.3090
 
 =============== MULTICHANNEL AND SINGLE-CHANNEL TRANSITIONS ===============
-multichannel     best time of 3 =  22.570 s   mean stay = 23.097900   lost per failure = 1.876013
-single-channel   best time of 3 =  22.047 s   mean stay = 23.097900   lost per failure = 1.876013
-results are identical, single-channel variant is faster by 2.3 %
+multichannel     mean time of 5 =  16.654 s (spread 1.693 s)   mean stay = 23.109031   lost per failure = 1.871016
+single-channel   mean time of 5 =  16.562 s (spread 1.468 s)   mean stay = 23.109031   lost per failure = 1.871016
+results are identical, single-channel variant is faster by 0.6 %

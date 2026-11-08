@@ -1,15 +1,9 @@
+import bisect
 import math
 import random
 
 
 class FunRand:
-    @staticmethod
-    def exp(time_mean):
-        a = 0.0
-        while a == 0.0:
-            a = random.random()
-        return -time_mean * math.log(a)
-
     @staticmethod
     def unif(time_min, time_max):
         a = 0.0
@@ -31,30 +25,29 @@ class Place:
 
 
 class Transition:
-    def __init__(self, name, delay=0.0, delay_dev=0.0, distribution=None, priority=0, probability=1.0):
+    def __init__(self, name, delay=0.0, delay_dev=0.0, distribution=None, priority=0):
         self.name = name
         self.delay = delay
         self.delay_dev = delay_dev
         self.distribution = distribution
         self.priority = priority
-        self.probability = probability
         self.arcs_in = []
         self.arcs_out = []
-        self.time_out = []
+        # E_T: sorted list of planned exit moments, {inf} when no exit is planned
+        self.time_out = [math.inf]
         self.busy_sum = 0.0
         self.max_channels = 0
 
     def get_delay(self):
         if self.distribution == "unif":
             return FunRand.unif(self.delay - self.delay_dev, self.delay + self.delay_dev)
-        if self.distribution == "exp":
-            return FunRand.exp(self.delay)
         return self.delay
 
     def get_time_min(self):
-        if self.time_out:
-            return min(self.time_out)
-        return math.inf
+        return self.time_out[0]
+
+    def busy_channels(self):
+        return 0 if self.time_out[0] == math.inf else len(self.time_out)
 
     def condition(self):
         for arc in self.arcs_in:
@@ -64,38 +57,51 @@ class Transition:
 
     def act_in(self, tcurr):
         for arc in self.arcs_in:
-            if not arc.inf:
+            if not arc.info:
                 arc.place.mark -= arc.k
                 if arc.place.mark < 0:
                     raise ValueError(f"Negative marking in place {arc.place.name} at t = {tcurr}")
         delay = self.get_delay()
         if delay < 0:
             raise ValueError(f"Negative delay in transition {self.name} at t = {tcurr}")
-        self.time_out.append(tcurr + delay)
+        if self.time_out[0] == math.inf:
+            self.time_out = [tcurr + delay]
+        else:
+            bisect.insort(self.time_out, tcurr + delay)
         self.max_channels = max(self.max_channels, len(self.time_out))
         return tcurr + delay
 
     def act_out(self, tcurr):
-        channels = self.time_out.count(tcurr)
-        self.time_out = [t for t in self.time_out if t != tcurr]
-        for _ in range(channels):
+        while self.time_out[0] == tcurr:
             for arc in self.arcs_out:
                 arc.place.mark += arc.k
                 if arc.place.mark > arc.place.max_mark:
                     arc.place.max_mark = arc.place.mark
+            if len(self.time_out) == 1:
+                self.time_out[0] = math.inf
+            else:
+                self.time_out.pop(0)
 
 
 class ArcIn:
-    def __init__(self, place, transition, k=1, inf=False):
+    def __init__(self, place, transition, k=1, info=False):
+        if not isinstance(place, Place) or not isinstance(transition, Transition):
+            raise TypeError("Input arc must connect a place with a transition")
+        if k < 1:
+            raise ValueError("Arc multiplicity must be a natural number")
         self.place = place
         self.transition = transition
         self.k = k
-        self.inf = inf
+        self.info = info
         transition.arcs_in.append(self)
 
 
 class ArcOut:
     def __init__(self, transition, place, k=1):
+        if not isinstance(transition, Transition) or not isinstance(place, Place):
+            raise TypeError("Output arc must connect a transition with a place")
+        if k < 1:
+            raise ValueError("Arc multiplicity must be a natural number")
         self.transition = transition
         self.place = place
         self.k = k
@@ -113,12 +119,15 @@ class PetriNet:
         if not self.transitions:
             raise ValueError("Petri net has no transitions")
         for t in self.transitions:
-            if not [arc for arc in t.arcs_in if not arc.inf]:
+            if not [arc for arc in t.arcs_in if not arc.info]:
                 raise ValueError(f"Transition {t.name} has no ordinary input arc")
             if not t.arcs_out:
                 raise ValueError(f"Transition {t.name} has no output arc")
             if t.delay < 0 or t.delay - t.delay_dev < 0:
                 raise ValueError(f"Transition {t.name} can get negative delay")
+            for arc in t.arcs_in + t.arcs_out:
+                if arc.place not in self.places:
+                    raise ValueError(f"Transition {t.name} is connected to a place outside the net")
         if not [t for t in self.transitions if t.delay > 0]:
             raise ValueError("Petri net has no transition with time delay")
         for p in self.places:
@@ -133,21 +142,23 @@ class PetriSim:
         self.net = net
         self.tcurr = 0.0
         self.protocol_time = protocol_time
-        self.events = 0
+        self.steps = 0
         self.entries = 0
         self.stat_time = 0.0
         self.started = False
         self.reset_done = False
+        self.stopped = False
 
     def find_active(self):
-        return [t for t in self.net.transitions if t.probability > 0 and t.condition()]
+        return [t for t in self.net.transitions if t.condition()]
 
     def choose(self, active):
+        # conflicts are resolved by priority only, equal priorities are chosen with equal probability
         top = max(t.priority for t in active)
         best = [t for t in active if t.priority == top]
         if len(best) == 1:
             return best[0]
-        return random.choices(best, [t.probability for t in best])[0]
+        return random.choice(best)
 
     def input(self):
         fired = []
@@ -174,7 +185,7 @@ class PetriSim:
         for p in self.net.places:
             p.mark_sum += p.mark * delta
         for t in self.net.transitions:
-            t.busy_sum += len(t.time_out) * delta
+            t.busy_sum += t.busy_channels() * delta
 
     def reset_counters(self):
         for p in self.net.places:
@@ -188,6 +199,9 @@ class PetriSim:
             self.reset_done = warmup <= 0
         while self.tcurr < time_mod:
             tnext = min(t.get_time_min() for t in self.net.transitions)
+            if tnext == math.inf:
+                # "stop" state: no exit is planned and no transition can fire
+                self.stopped = True
             if not self.reset_done and tnext > warmup:
                 self.reset_counters()
                 self.reset_done = True
@@ -198,7 +212,7 @@ class PetriSim:
             self.tcurr = tnext
             done = self.output()
             fired = self.input()
-            self.events += 1
+            self.steps += 1
             self.print_step(done, fired)
         self.stat_time = time_mod - warmup
 
