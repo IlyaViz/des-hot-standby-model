@@ -51,7 +51,7 @@ lost_per_failure: max difference between runs
    t =  9500000 s   diff = 0.0110   values:   1.8696   1.8764   1.8708   1.8668   1.8654
    t = 10000000 s   diff = 0.0123   values:   1.8695   1.8778   1.8711   1.8668   1.8655
    T for lost_per_failure = 5400000 s
-transient period by condition (3.1) T = 5400000 s, used run length TIME_MOD = 7000000 s, statistics collected after warm-up = 1000 s
+transient period by condition (4.1) T = 5400000 s, used run length TIME_MOD = 7000000 s, statistics collected after warm-up = 1000 s
 
 =============== 2. NUMBER OF RUNS ===============
 mean_stay: mean = 23.0292, sigma = 0.05582, eps = 0.2303, p = 20*(sigma/eps)^2 = 1.18
@@ -122,23 +122,23 @@ response: lost_per_failure
   regression with kept terms: y = 1.8437 +0.2186*x1 +0.1007*x2 +0.0587*x3 -0.0247*x1*x2, correlation index R = 0.9996
 
 =============== 5. INFLUENCE OF CHECK PERIOD ===============
-check period =   5 s   p =  5   mean stay =  19.9837 (eps 0.1472)   lost per failure =  1.0515 (eps 0.0089)   lost per hour =   9.2886   slowed per hour =   18.3575
+check period =   5 s   p =  5   mean stay =  20.0000 (eps 0.0810)   lost per failure =  1.0498 (eps 0.0024)   lost per hour =   9.2741   slowed per hour =   18.1898
 check period =  10 s   p =  5   mean stay =  19.9944 (eps 0.0486)   lost per failure =  1.2975 (eps 0.0049)   lost per hour =  11.3919   slowed per hour =   56.9193
-check period =  15 s   p =  5   mean stay =  19.9958 (eps 0.0400)   lost per failure =  1.5095 (eps 0.0043)   lost per hour =  13.1736   slowed per hour =   92.0345
+check period =  15 s   p =  5   mean stay =  20.0007 (eps 0.0605)   lost per failure =  1.5119 (eps 0.0143)   lost per hour =  13.1951   slowed per hour =   92.2773
 check period =  20 s   p =  5   mean stay =  20.0589 (eps 0.0316)   lost per failure =  1.6366 (eps 0.0106)   lost per hour =  14.1993   slowed per hour =  112.8525
 check period =  25 s   p =  5   mean stay =  21.0172 (eps 0.0815)   lost per failure =  1.7966 (eps 0.0082)   lost per hour =  15.4441   slowed per hour =  138.3749
 check period =  30 s   p =  5   mean stay =  23.0074 (eps 0.0926)   lost per failure =  1.8718 (eps 0.0040)   lost per hour =  16.0472   slowed per hour =  150.9853
-check period =  35 s   p =  5   mean stay =  26.8501 (eps 0.2412)   lost per failure =  2.0252 (eps 0.0078)   lost per hour =  17.2358   slowed per hour =  175.9957
+check period =  35 s   p =  7   mean stay =  26.8931 (eps 0.2209)   lost per failure =  2.0260 (eps 0.0101)   lost per hour =  17.2475   slowed per hour =  176.2329
 check period =  40 s   p =  5   mean stay =  25.4867 (eps 0.0600)   lost per failure =  2.0644 (eps 0.0022)   lost per hour =  17.5557   slowed per hour =  181.7316
 check period =  45 s   p =  5   mean stay =  28.4866 (eps 0.1259)   lost per failure =  2.2542 (eps 0.0077)   lost per hour =  18.9835   slowed per hour =  211.9134
 check period =  50 s   p =  5   mean stay =  30.3298 (eps 0.2628)   lost per failure =  2.3334 (eps 0.0149)   lost per hour =  19.5736   slowed per hour =  224.2586
 check period =  55 s   p =  5   mean stay =  34.2080 (eps 0.1463)   lost per failure =  2.4399 (eps 0.0102)   lost per hour =  20.3892   slowed per hour =  241.3849
 check period =  60 s   p =  5   mean stay =  37.4196 (eps 0.1844)   lost per failure =  2.6454 (eps 0.0148)   lost per hour =  21.8956   slowed per hour =  273.0362
 normalized factor x = (T_check - 32.5) / 27.5
-mean_stay: degree 1: y = 25.5698 +8.6816*x^1, correlation index R = 0.9451
-mean_stay: degree 2: y = 23.6541 +8.6816*x^1 +4.8629*x^2, correlation index R = 0.9898
-lost_per_failure: degree 1: y = 1.9105 +0.7236*x^1, correlation index R = 0.9914
-lost_per_failure: degree 2: y = 1.9519 +0.7236*x^1 -0.1050*x^2, correlation index R = 0.9946
+mean_stay: degree 1: y = 25.5752 +8.6784*x^1, correlation index R = 0.9449
+mean_stay: degree 2: y = 23.6613 +8.6784*x^1 +4.8583*x^2, correlation index R = 0.9896
+lost_per_failure: degree 1: y = 1.9106 +0.7236*x^1, correlation index R = 0.9913
+lost_per_failure: degree 2: y = 1.9524 +0.7236*x^1 -0.1059*x^2, correlation index R = 0.9945
 
 =============== 6. ANOVA: REPAIR TIME ===============
 runs in every group p = 5

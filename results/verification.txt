@@ -20,7 +20,7 @@ output characteristics:
   2    8.777     1.3001    19.961   11.411     57.578      4.997   0.2438   0.0244      1        1
   3    8.279     2.6410    37.314   21.865    271.984     29.987   0.2300   0.0805      1        1
   4    8.652     1.6105    21.218   13.934    116.330     15.024   0.2403   0.0385      1        1
-  5    8.272     2.6329    32.614   21.781    269.800     14.957   0.2298   0.0803      1        1
+  5    8.279     2.6350    32.692   21.814    270.648     15.093   0.2300   0.0807      1        1
   6    8.571     1.7338    22.027   14.860    130.777     14.938   0.2381   0.0475      1        1
   7    8.571     2.0622    24.648   17.674    182.221     14.973   0.2381   0.0476      1        1
   8    5.000     1.8696    23.162    9.348     88.125     14.984   0.1389   0.0278      1        1
@@ -56,22 +56,22 @@ chi-square = 7.025, critical value (alpha = 0.05, 9 degrees of freedom) = 16.919
 expected steps per second: data 0.2714 + checks 0.0643 + failures 0.0143 = 0.3500
 modeling time is changed, mean run time of 3 runs:
       T, s     steps   entries   time, s     steps/s   steps/T
-   1000000    345735    345739     2.091      165329    0.3457
-   2000000    691495    691498     4.098      168756    0.3457
-   3000000   1037108   1037112     6.294      164772    0.3457
-   4000000   1382805   1382808     8.503      162623    0.3457
-   5000000   1728492   1728495    10.435      165639    0.3457
+   1000000    345735    345739     2.100      164672    0.3457
+   2000000    691495    691498     4.163      166085    0.3457
+   3000000   1037108   1037112     6.254      165833    0.3457
+   4000000   1382805   1382808     8.207      168496    0.3457
+   5000000   1728492   1728495    10.389      166385    0.3457
 
 size of the net is changed (k independent copies of the net, T = 200000 s, mean run time of 3 runs):
    k   |P|   |T|     steps   time, s  time/k^2
-   1    19    18     69217     0.447    0.4465
-   2    38    36    125851     1.397    0.3493
-   3    57    54    181897     2.742    0.3047
-   4    76    72    237912     4.707    0.2942
-   6   114   108    349467    10.198    0.2833
-   8   152   144    460882    17.490    0.2733
+   1    19    18     69217     0.416    0.4160
+   2    38    36    125851     1.376    0.3440
+   3    57    54    181897     2.700    0.2999
+   4    76    72    237912     4.637    0.2898
+   6   114   108    349467    10.167    0.2824
+   8   152   144    460882    17.264    0.2698
 
 =============== MULTICHANNEL AND SINGLE-CHANNEL TRANSITIONS ===============
-multichannel     mean time of 5 =  14.912 s (spread 0.867 s)   mean stay = 23.109031   lost per failure = 1.871016
-single-channel   mean time of 5 =  14.853 s (spread 0.874 s)   mean stay = 23.109031   lost per failure = 1.871016
-results are identical, single-channel variant is faster by 0.4 %
+multichannel     mean time of 5 =  14.817 s (spread 0.480 s)   mean stay = 23.109031   lost per failure = 1.871016
+single-channel   mean time of 5 =  14.279 s (spread 0.331 s)   mean stay = 23.109031   lost per failure = 1.871016
+results are identical, single-channel variant is faster by 3.6 %

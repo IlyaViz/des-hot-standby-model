@@ -160,9 +160,9 @@ def transient_study(pool):
                 log(f"   t = {times[i]:8d} s   diff = {diffs[i]:.4f}   values: {values}")
         log(f"   T for {name} = {found[name]} s")
     if None in found.values():
-        log(f"condition (3.1) is not reached up to {TRANSIENT_TIME} s")
+        log(f"condition (4.1) is not reached up to {TRANSIENT_TIME} s")
     else:
-        log(f"transient period by condition (3.1) T = {max(found.values())} s, "
+        log(f"transient period by condition (4.1) T = {max(found.values())} s, "
             f"used run length TIME_MOD = {TIME_MOD} s, statistics collected after warm-up = {WARMUP} s")
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))

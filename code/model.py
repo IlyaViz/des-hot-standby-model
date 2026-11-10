@@ -84,7 +84,7 @@ def build_net(params, transition_class=Transition):
         "T12": transition_class("T12", params["check_period"]),
         "T13": transition_class("T13", params["switch_time"], priority=1),
         "T14": transition_class("T14", params["repair_time"]),
-        "T15": transition_class("T15", 0.0, priority=2),
+        "T15": transition_class("T15", 0.0),
         "T16": transition_class("T16", 0.0, priority=1),
         "T17": transition_class("T17", 0.0, priority=2),
         "T18": transition_class("T18", 0.0),
