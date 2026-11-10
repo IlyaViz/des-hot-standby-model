@@ -56,22 +56,22 @@ chi-square = 7.025, critical value (alpha = 0.05, 9 degrees of freedom) = 16.919
 expected steps per second: data 0.2714 + checks 0.0643 + failures 0.0143 = 0.3500
 modeling time is changed, mean run time of 3 runs:
       T, s     steps   entries   time, s     steps/s   steps/T
-   1000000    345735    345739     2.955      116985    0.3457
-   2000000    691495    691498     5.881      117585    0.3457
-   3000000   1037108   1037112     9.207      112644    0.3457
-   4000000   1382805   1382808    12.168      113641    0.3457
-   5000000   1728492   1728495    14.831      116542    0.3457
+   1000000    345735    345739     2.091      165329    0.3457
+   2000000    691495    691498     4.098      168756    0.3457
+   3000000   1037108   1037112     6.294      164772    0.3457
+   4000000   1382805   1382808     8.503      162623    0.3457
+   5000000   1728492   1728495    10.435      165639    0.3457
 
 size of the net is changed (k independent copies of the net, T = 200000 s, mean run time of 3 runs):
    k   |P|   |T|     steps   time, s  time/k^2
-   1    19    18     69217     0.651    0.6507
-   2    38    36    125851     2.276    0.5690
-   3    57    54    181897     4.216    0.4684
-   4    76    72    237912     6.371    0.3982
-   6   114   108    349467    13.403    0.3723
-   8   152   144    460882    22.462    0.3510
+   1    19    18     69217     0.447    0.4465
+   2    38    36    125851     1.397    0.3493
+   3    57    54    181897     2.742    0.3047
+   4    76    72    237912     4.707    0.2942
+   6   114   108    349467    10.198    0.2833
+   8   152   144    460882    17.490    0.2733
 
 =============== MULTICHANNEL AND SINGLE-CHANNEL TRANSITIONS ===============
-multichannel     mean time of 5 =  18.119 s (spread 1.757 s)   mean stay = 23.109031   lost per failure = 1.871016
-single-channel   mean time of 5 =  18.843 s (spread 1.741 s)   mean stay = 23.109031   lost per failure = 1.871016
-results are identical, single-channel variant is faster by -4.0 %
+multichannel     mean time of 5 =  14.912 s (spread 0.867 s)   mean stay = 23.109031   lost per failure = 1.871016
+single-channel   mean time of 5 =  14.853 s (spread 0.874 s)   mean stay = 23.109031   lost per failure = 1.871016
+results are identical, single-channel variant is faster by 0.4 %

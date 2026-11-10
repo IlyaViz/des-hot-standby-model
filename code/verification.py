@@ -85,6 +85,19 @@ class MultiChannelTransition(Transition):
         self.time_out = self.moments[0]
 
 
+class GeneralPetriSim(PetriSim):
+    """Statistics of the general algorithm: a multichannel transition can have several busy channels."""
+
+    def do_statistics(self, t_from, t_to, warmup):
+        delta = t_to - max(t_from, warmup)
+        if delta <= 0:
+            return
+        for p in self.net.places:
+            p.mark_sum += p.mark * delta
+        for t in self.net.transitions:
+            t.busy_sum += t.busy_channels() * delta
+
+
 def log(text=""):
     print(text)
     out_lines.append(text)
@@ -110,7 +123,7 @@ def run_general(changes):
     # the same run with the general algorithm (multichannel transitions)
     random.seed(SEED)
     net = build_net(make_params(changes), MultiChannelTransition)
-    sim = PetriSim(net)
+    sim = GeneralPetriSim(net)
     sim.go(TIME_MOD, WARMUP)
     return get_results(net, sim), max(t.max_channels for t in net.transitions)
 
@@ -234,15 +247,16 @@ def generator_check(n=100000, bins=10):
 
 def channels_check(repeats=5):
     log("\n=============== MULTICHANNEL AND SINGLE-CHANNEL TRANSITIONS ===============")
-    variants = [("multichannel", MultiChannelTransition), ("single-channel", Transition)]
-    times = {title: [] for title, transition_class in variants}
+    variants = [("multichannel", MultiChannelTransition, GeneralPetriSim), ("single-channel", Transition, PetriSim)]
+    times = {title: [] for title, transition_class, sim_class in variants}
     results = {}
     for _ in range(repeats):
-        for title, transition_class in variants:
+        for title, transition_class, sim_class in variants:
             start = time.perf_counter()
-            results[title] = run_model(BASE_PARAMS, TIME_MOD, SEED, WARMUP, transition_class=transition_class)
+            results[title] = run_model(BASE_PARAMS, TIME_MOD, SEED, WARMUP, transition_class=transition_class,
+                                       sim_class=sim_class)
             times[title].append(time.perf_counter() - start)
-    for title, transition_class in variants:
+    for title, transition_class, sim_class in variants:
         r = results[title]
         spread = max(times[title]) - min(times[title])
         log(f"{title:<16} mean time of {repeats} = {sum(times[title]) / repeats:7.3f} s (spread {spread:.3f} s)"

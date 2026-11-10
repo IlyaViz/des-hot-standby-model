@@ -202,10 +202,10 @@ def get_results(net, sim):
     }
 
 
-def run_model(params, time_mod, seed, warmup=0.0, protocol_time=0.0, transition_class=Transition):
+def run_model(params, time_mod, seed, warmup=0.0, protocol_time=0.0, transition_class=Transition, sim_class=PetriSim):
     random.seed(seed)
     net = build_net(params, transition_class)
-    sim = PetriSim(net, protocol_time)
+    sim = sim_class(net, protocol_time)
     sim.go(time_mod, warmup)
     return get_results(net, sim)
 

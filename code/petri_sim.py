@@ -181,7 +181,8 @@ class PetriSim:
         for p in self.net.places:
             p.mark_sum += p.mark * delta
         for t in self.net.transitions:
-            t.busy_sum += t.busy_channels() * delta
+            if t.time_out != math.inf:
+                t.busy_sum += delta
 
     def reset_counters(self):
         for p in self.net.places:
