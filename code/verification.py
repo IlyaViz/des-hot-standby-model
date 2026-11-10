@@ -1,3 +1,4 @@
+import bisect
 import math
 import os
 import time
@@ -8,8 +9,8 @@ import statistics as st
 
 from scipy import stats
 
-from model import BASE_PARAMS, build_net, run_model
-from petri_sim import FunRand, PetriNet, PetriSim, Transition
+from model import BASE_PARAMS, build_net, get_results, run_model
+from petri_sim import ArcIn, ArcOut, FunRand, PetriNet, PetriSim, Place, Transition
 
 
 TIME_MOD = 7000000
@@ -40,22 +41,19 @@ RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "re
 out_lines = []
 
 
-class SingleChannelTransition(Transition):
-    """Simplified transition: one channel, the exit moment is a single number instead of a list."""
+class MultiChannelTransition(Transition):
+    """General transition of the stochastic Petri net: any number of channels, the state is a sorted list of
+    planned exit moments, the list holds one value inf when no exit is planned."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.t_out = math.inf
-
-    def get_time_min(self):
-        return self.t_out
+        self.moments = [math.inf]
+        self.max_channels = 0
 
     def busy_channels(self):
-        return 0 if self.t_out == math.inf else 1
+        return 0 if self.moments[0] == math.inf else len(self.moments)
 
     def condition(self):
-        if self.t_out != math.inf:
-            return False
         for arc in self.arcs_in:
             if arc.place.mark < arc.k:
                 return False
@@ -65,16 +63,26 @@ class SingleChannelTransition(Transition):
         for arc in self.arcs_in:
             if not arc.info:
                 arc.place.mark -= arc.k
-        self.t_out = tcurr + self.get_delay()
-        self.max_channels = 1
-        return self.t_out
+        moment = tcurr + self.get_delay()
+        if self.moments[0] == math.inf:
+            self.moments = [moment]
+        else:
+            bisect.insort(self.moments, moment)
+        self.time_out = self.moments[0]
+        self.max_channels = max(self.max_channels, len(self.moments))
+        return moment
 
     def act_out(self, tcurr):
-        for arc in self.arcs_out:
-            arc.place.mark += arc.k
-            if arc.place.mark > arc.place.max_mark:
-                arc.place.max_mark = arc.place.mark
-        self.t_out = math.inf
+        while self.moments[0] == tcurr:
+            for arc in self.arcs_out:
+                arc.place.mark += arc.k
+                if arc.place.mark > arc.place.max_mark:
+                    arc.place.max_mark = arc.place.mark
+            if len(self.moments) == 1:
+                self.moments[0] = math.inf
+            else:
+                self.moments.pop(0)
+        self.time_out = self.moments[0]
 
 
 def log(text=""):
@@ -96,6 +104,15 @@ def fmt(value, width, digits):
 
 def run_one(changes):
     return run_model(make_params(changes), TIME_MOD, SEED, WARMUP)
+
+
+def run_general(changes):
+    # the same run with the general algorithm (multichannel transitions)
+    random.seed(SEED)
+    net = build_net(make_params(changes), MultiChannelTransition)
+    sim = PetriSim(net)
+    sim.go(TIME_MOD, WARMUP)
+    return get_results(net, sim), max(t.max_channels for t in net.transitions)
 
 
 def expected_values(params):
@@ -120,6 +137,7 @@ def verification_table(pool):
         log(f"{k + 1:>3}  {title:<28}{p['data_mean']:>6.0f}+-{p['data_dev']:<2.0f}{p['slow_mean']:>6.0f}+-{p['slow_dev']:<2.0f}"
             f"{p['process_time']:>9.0f}{p['check_period']:>10.0f}{p['switch_time']:>11.0f}{fail:>11}{p['repair_time']:>11.0f}")
     results = pool.map(run_one, [changes for title, changes in RUNS])
+    general = pool.map(run_general, [changes for title, changes in RUNS])
     log("output characteristics:")
     log(f"{'no':>3}{'fail/h':>9}{'lost/fail':>11}{'stay, s':>10}{'lost/h':>9}{'slow/h, s':>11}"
         f"{'detect, s':>11}{'reserve':>9}{'no ctrl':>9}{'max M':>7}{'max |E|':>9}")
@@ -127,7 +145,11 @@ def verification_table(pool):
         max_mark = max(m for name, m in r["max_marks"].items() if name not in COUNTERS)
         log(f"{k + 1:>3}{r['failures_per_hour']:9.3f}{fmt(r['lost_per_failure'], 11, 4)}{fmt(r['mean_stay'], 10, 3)}"
             f"{r['lost_per_hour']:9.3f}{r['slowed_per_hour']:11.3f}{fmt(r['detect_delay'], 11, 3)}"
-            f"{r['reserve_share']:9.4f}{r['no_control_share']:9.4f}{max_mark:7d}{r['max_channels']:9d}")
+            f"{r['reserve_share']:9.4f}{r['no_control_share']:9.4f}{max_mark:7d}{general[k][1]:9d}")
+    same = all(str(r[key]) == str(g[key]) for r, (g, channels) in zip(results, general) for key in COMPARE_KEYS)
+    log("max M - the largest marking of a place that is not a counter, max |E| - the largest number of busy channels")
+    log("of a transition when the same run is done by the general algorithm with multichannel transitions")
+    log(f"results of the single-channel and the general algorithm in all runs are {'identical' if same else 'different'}")
     return results[0]
 
 
@@ -212,7 +234,7 @@ def generator_check(n=100000, bins=10):
 
 def channels_check(repeats=5):
     log("\n=============== MULTICHANNEL AND SINGLE-CHANNEL TRANSITIONS ===============")
-    variants = [("multichannel", Transition), ("single-channel", SingleChannelTransition)]
+    variants = [("multichannel", MultiChannelTransition), ("single-channel", Transition)]
     times = {title: [] for title, transition_class in variants}
     results = {}
     for _ in range(repeats):
@@ -232,12 +254,44 @@ def channels_check(repeats=5):
     log(f"results are {'identical' if same else 'different'}, single-channel variant is faster by {gain:.1f} %")
 
 
+def conflict_net(priority_a, priority_b, probability_a, probability_b):
+    # test net: every second a marker comes to P2, transitions A and B are in conflict for it
+    p1, p2, p3, p4 = Place("P1", 1), Place("P2"), Place("P3"), Place("P4")
+    gen = Transition("T1", 1.0)
+    a = Transition("A", 0.0, priority=priority_a, probability=probability_a)
+    b = Transition("B", 0.0, priority=priority_b, probability=probability_b)
+    ArcIn(p1, gen)
+    ArcOut(gen, p1)
+    ArcOut(gen, p2)
+    ArcIn(p2, a)
+    ArcOut(a, p3)
+    ArcIn(p2, b)
+    ArcOut(b, p4)
+    return PetriNet("conflict test", [p1, p2, p3, p4], [gen, a, b])
+
+
+def conflict_check(time_mod=100000):
+    log("\n=============== CONFLICT RESOLUTION CHECK (test net, 100000 conflicts) ===============")
+    log(f"{'priority A':>11}{'priority B':>12}{'prob. A':>9}{'prob. B':>9}{'share A':>10}{'share B':>10}{'expected A':>12}")
+    cases = [(0, 0, 1.0, 1.0, 0.5), (0, 0, 0.3, 0.7, 0.3), (0, 0, 0.9, 0.1, 0.9), (1, 0, 1.0, 1.0, 1.0),
+             (0, 1, 0.9, 0.1, 0.0)]
+    for priority_a, priority_b, probability_a, probability_b, expected in cases:
+        random.seed(SEED)
+        net = conflict_net(priority_a, priority_b, probability_a, probability_b)
+        PetriSim(net).go(time_mod)
+        count_a, count_b = net.places[2].mark, net.places[3].mark
+        total = count_a + count_b
+        log(f"{priority_a:>11}{priority_b:>12}{probability_a:>9.1f}{probability_b:>9.1f}{count_a / total:>10.4f}"
+            f"{count_b / total:>10.4f}{expected:>12.1f}")
+
+
 if __name__ == "__main__":
     os.makedirs(RESULTS_DIR, exist_ok=True)
     with Pool() as pool:
         base = verification_table(pool)
     analytic_check(base)
     generator_check()
+    conflict_check()
     complexity_check()
     size_check()
     channels_check()

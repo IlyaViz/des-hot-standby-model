@@ -55,8 +55,8 @@ TRANSITION_TITLES = {
     "T13": "Підключення резерву",
     "T14": "Відновлення основного",
     "T15": "Повернення основного",
-    "T16": "Сигнал резерву про підключення",
-    "T17": "Сигнал уже є",
+    "T16": "Резерв видає керуючий сигнал",
+    "T17": "Резерв не видає сигнал (сигнал уже є)",
     "T18": "Перевірка без підключення резерву",
 }
 
@@ -197,7 +197,6 @@ def get_results(net, sim):
         "main_load": t["T5"].busy_sum / time,
         "reserve_load": t["T6"].busy_sum / time,
         "max_marks": {pl.name: pl.max_mark for pl in net.places},
-        "max_channels": max(tr.max_channels for tr in net.transitions),
         "steps": sim.steps,
         "entries": sim.entries,
     }

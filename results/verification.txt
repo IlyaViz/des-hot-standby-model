@@ -29,6 +29,9 @@ output characteristics:
  11    8.577     1.8678    22.623   16.020    148.866     15.012   0.2382   0.0477      1        1
  12    8.571     1.9989    19.990   17.133    171.148     15.000   0.2381   0.0476      1        1
  13    0.000          -         -    0.000      0.000          -   0.0000   0.0000      1        1
+max M - the largest marking of a place that is not a counter, max |E| - the largest number of busy channels
+of a transition when the same run is done by the general algorithm with multichannel transitions
+results of the single-channel and the general algorithm in all runs are identical
 
 =============== ANALYTIC CHECK (base parameters) ===============
 failures_per_hour    expected =    8.5714   model =    8.5697   error = 0.02 %
@@ -41,26 +44,34 @@ unif(10, 2), n = 100000: mean = 9.9962 (expected 10.0000), variance = 1.3324 (ex
 frequencies in 10 equal intervals: [9963, 10099, 10094, 10035, 9848, 10120, 9967, 9963, 10006, 9905]
 chi-square = 7.025, critical value (alpha = 0.05, 9 degrees of freedom) = 16.919
 
+=============== CONFLICT RESOLUTION CHECK (test net, 100000 conflicts) ===============
+ priority A  priority B  prob. A  prob. B   share A   share B  expected A
+          0           0      1.0      1.0    0.4997    0.5003         0.5
+          0           0      0.3      0.7    0.2998    0.7002         0.3
+          0           0      0.9      0.1    0.8991    0.1009         0.9
+          1           0      1.0      1.0    1.0000    0.0000         1.0
+          0           1      0.9      0.1    0.0000    1.0000         0.0
+
 =============== RUN TIME OF THE ALGORITHM ===============
 expected steps per second: data 0.2714 + checks 0.0643 + failures 0.0143 = 0.3500
 modeling time is changed, mean run time of 3 runs:
       T, s     steps   entries   time, s     steps/s   steps/T
-   1000000    345735    345739     2.310      149675    0.3457
-   2000000    691495    691498     4.651      148691    0.3457
-   3000000   1037108   1037112     7.022      147699    0.3457
-   4000000   1382805   1382808     9.556      144710    0.3457
-   5000000   1728492   1728495    11.778      146754    0.3457
+   1000000    345735    345739     2.955      116985    0.3457
+   2000000    691495    691498     5.881      117585    0.3457
+   3000000   1037108   1037112     9.207      112644    0.3457
+   4000000   1382805   1382808    12.168      113641    0.3457
+   5000000   1728492   1728495    14.831      116542    0.3457
 
 size of the net is changed (k independent copies of the net, T = 200000 s, mean run time of 3 runs):
    k   |P|   |T|     steps   time, s  time/k^2
-   1    19    18     69217     0.462    0.4623
-   2    38    36    125851     1.566    0.3916
-   3    57    54    181897     3.153    0.3503
-   4    76    72    237912     5.278    0.3299
-   6   114   108    349467    11.443    0.3179
-   8   152   144    460882    19.773    0.3090
+   1    19    18     69217     0.651    0.6507
+   2    38    36    125851     2.276    0.5690
+   3    57    54    181897     4.216    0.4684
+   4    76    72    237912     6.371    0.3982
+   6   114   108    349467    13.403    0.3723
+   8   152   144    460882    22.462    0.3510
 
 =============== MULTICHANNEL AND SINGLE-CHANNEL TRANSITIONS ===============
-multichannel     mean time of 5 =  16.654 s (spread 1.693 s)   mean stay = 23.109031   lost per failure = 1.871016
-single-channel   mean time of 5 =  16.562 s (spread 1.468 s)   mean stay = 23.109031   lost per failure = 1.871016
-results are identical, single-channel variant is faster by 0.6 %
+multichannel     mean time of 5 =  18.119 s (spread 1.757 s)   mean stay = 23.109031   lost per failure = 1.871016
+single-channel   mean time of 5 =  18.843 s (spread 1.741 s)   mean stay = 23.109031   lost per failure = 1.871016
+results are identical, single-channel variant is faster by -4.0 %

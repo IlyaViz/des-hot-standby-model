@@ -1,4 +1,3 @@
-import bisect
 import math
 import random
 
@@ -25,31 +24,31 @@ class Place:
 
 
 class Transition:
-    def __init__(self, name, delay=0.0, delay_dev=0.0, distribution=None, priority=0):
+    def __init__(self, name, delay=0.0, delay_dev=0.0, distribution=None, priority=0, probability=1.0):
         self.name = name
         self.delay = delay
         self.delay_dev = delay_dev
         self.distribution = distribution
         self.priority = priority
+        self.probability = probability
         self.arcs_in = []
         self.arcs_out = []
-        # E_T: sorted list of planned exit moments, {inf} when no exit is planned
-        self.time_out = [math.inf]
+        # E_T: planned exit moment, inf when no exit is planned (the transition is free)
+        self.time_out = math.inf
         self.busy_sum = 0.0
-        self.max_channels = 0
 
     def get_delay(self):
         if self.distribution == "unif":
             return FunRand.unif(self.delay - self.delay_dev, self.delay + self.delay_dev)
         return self.delay
 
-    def get_time_min(self):
-        return self.time_out[0]
-
     def busy_channels(self):
-        return 0 if self.time_out[0] == math.inf else len(self.time_out)
+        return 0 if self.time_out == math.inf else 1
 
     def condition(self):
+        # single-channel transition: a busy transition does not pass the firing condition
+        if self.time_out != math.inf:
+            return False
         for arc in self.arcs_in:
             if arc.place.mark < arc.k:
                 return False
@@ -64,23 +63,15 @@ class Transition:
         delay = self.get_delay()
         if delay < 0:
             raise ValueError(f"Negative delay in transition {self.name} at t = {tcurr}")
-        if self.time_out[0] == math.inf:
-            self.time_out = [tcurr + delay]
-        else:
-            bisect.insort(self.time_out, tcurr + delay)
-        self.max_channels = max(self.max_channels, len(self.time_out))
-        return tcurr + delay
+        self.time_out = tcurr + delay
+        return self.time_out
 
     def act_out(self, tcurr):
-        while self.time_out[0] == tcurr:
-            for arc in self.arcs_out:
-                arc.place.mark += arc.k
-                if arc.place.mark > arc.place.max_mark:
-                    arc.place.max_mark = arc.place.mark
-            if len(self.time_out) == 1:
-                self.time_out[0] = math.inf
-            else:
-                self.time_out.pop(0)
+        for arc in self.arcs_out:
+            arc.place.mark += arc.k
+            if arc.place.mark > arc.place.max_mark:
+                arc.place.max_mark = arc.place.mark
+        self.time_out = math.inf
 
 
 class ArcIn:
@@ -125,6 +116,8 @@ class PetriNet:
                 raise ValueError(f"Transition {t.name} has no output arc")
             if t.delay < 0 or t.delay - t.delay_dev < 0:
                 raise ValueError(f"Transition {t.name} can get negative delay")
+            if not 0 < t.probability <= 1:
+                raise ValueError(f"Transition {t.name} has wrong firing probability")
             for arc in t.arcs_in + t.arcs_out:
                 if arc.place not in self.places:
                     raise ValueError(f"Transition {t.name} is connected to a place outside the net")
@@ -153,12 +146,15 @@ class PetriSim:
         return [t for t in self.net.transitions if t.condition()]
 
     def choose(self, active):
-        # conflicts are resolved by priority only, equal priorities are chosen with equal probability
+        # conflict resolution: the highest priority first, then the firing probability
         top = max(t.priority for t in active)
         best = [t for t in active if t.priority == top]
         if len(best) == 1:
             return best[0]
-        return random.choice(best)
+        if all(t.probability == 1.0 for t in best):
+            # default probabilities: one transition is chosen with equal probability
+            return random.choice(best)
+        return random.choices(best, weights=[t.probability for t in best])[0]
 
     def input(self):
         fired = []
@@ -173,7 +169,7 @@ class PetriSim:
     def output(self):
         done = []
         for t in self.net.transitions:
-            if t.get_time_min() == self.tcurr:
+            if t.time_out == self.tcurr:
                 t.act_out(self.tcurr)
                 done.append(t)
         return done
@@ -198,7 +194,7 @@ class PetriSim:
             self.started = True
             self.reset_done = warmup <= 0
         while self.tcurr < time_mod:
-            tnext = min(t.get_time_min() for t in self.net.transitions)
+            tnext = min(t.time_out for t in self.net.transitions)
             if tnext == math.inf:
                 # "stop" state: no exit is planned and no transition can fire
                 self.stopped = True
