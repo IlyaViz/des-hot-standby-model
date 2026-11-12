@@ -10,6 +10,17 @@ class FunRand:
             a = random.random()
         return time_min + a * (time_max - time_min)
 
+    @staticmethod
+    def exp(time_mean):
+        a = 0.0
+        while a == 0.0:
+            a = random.random()
+        return -time_mean * math.log(a)
+
+    @staticmethod
+    def norm(time_mean, time_dev):
+        return time_mean + time_dev * random.gauss(0.0, 1.0)
+
 
 class Place:
     def __init__(self, name, mark=0):
@@ -40,6 +51,10 @@ class Transition:
     def get_delay(self):
         if self.distribution == "unif":
             return FunRand.unif(self.delay - self.delay_dev, self.delay + self.delay_dev)
+        if self.distribution == "exp":
+            return FunRand.exp(self.delay)
+        if self.distribution == "norm":
+            return FunRand.norm(self.delay, self.delay_dev)
         return self.delay
 
     def busy_channels(self):
@@ -114,7 +129,7 @@ class PetriNet:
                 raise ValueError(f"Transition {t.name} has no ordinary input arc")
             if not t.arcs_out:
                 raise ValueError(f"Transition {t.name} has no output arc")
-            if t.delay < 0 or t.delay - t.delay_dev < 0:
+            if t.delay < 0 or (t.distribution == "unif" and t.delay - t.delay_dev < 0):
                 raise ValueError(f"Transition {t.name} can get negative delay")
             if not 0 < t.probability <= 1:
                 raise ValueError(f"Transition {t.name} has wrong firing probability")
