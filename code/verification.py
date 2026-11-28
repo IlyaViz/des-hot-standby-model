@@ -196,7 +196,7 @@ def timed_run(make_sim, time_mod, repeats):
     return sim, sum(spent) / repeats
 
 
-def complexity_check(repeats=3):
+def complexity_check(repeats=5):
     log("\n=============== RUN TIME OF THE ALGORITHM ===============")
     data, checks, failures = expected_steps(BASE_PARAMS)
     log(f"expected steps per second: data {data:.4f} + checks {checks:.4f} + failures {failures:.4f} = "
@@ -218,7 +218,7 @@ def copies_net(k):
     return PetriNet(f"{k} copies", places, transitions)
 
 
-def size_check(time_mod=200000, repeats=3):
+def size_check(time_mod=200000, repeats=5):
     log(f"\nsize of the net is changed (k independent copies of the net, T = {time_mod} s, "
         f"mean run time of {repeats} runs):")
     log(f"{'k':>4}{'|P|':>6}{'|T|':>6}{'steps':>10}{'time, s':>10}{'time/k^2':>10}")

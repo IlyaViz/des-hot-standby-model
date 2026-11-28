@@ -161,15 +161,16 @@ class PetriSim:
         return [t for t in self.net.transitions if t.condition()]
 
     def choose(self, active):
-        # conflict resolution: the highest priority first, then the firing probability
+        # the highest priority first, then the firing probability
         top = max(t.priority for t in active)
         best = [t for t in active if t.priority == top]
         if len(best) == 1:
             return best[0]
         if all(t.probability == 1.0 for t in best):
-            # default probabilities: one transition is chosen with equal probability
+            # default probabilities: equal chances
             return random.choice(best)
-        return random.choices(best, weights=[t.probability for t in best])[0]
+        weights = [t.probability for t in best]
+        return random.choices(best, weights=weights)[0]
 
     def input(self):
         fired = []
@@ -212,7 +213,7 @@ class PetriSim:
         while self.tcurr < time_mod:
             tnext = min(t.time_out for t in self.net.transitions)
             if tnext == math.inf:
-                # "stop" state: no exit is planned and no transition can fire
+                # "stop" state: no transition will fire any more
                 self.stopped = True
             if not self.reset_done and tnext > warmup:
                 self.reset_counters()
