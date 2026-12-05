@@ -16,18 +16,18 @@ input variables:
  13  no failures                     10+-2     20+-4         3        30          5        1e9        100
 output characteristics:
  no   fail/h  lost/fail   stay, s   lost/h  slow/h, s  detect, s  reserve  no ctrl  max M  max |E|
-  1    8.570     1.8710    23.109   16.034    150.957     15.080   0.2380   0.0478      1        1
-  2    8.777     1.3001    19.961   11.411     57.578      4.997   0.2438   0.0244      1        1
-  3    8.279     2.6410    37.314   21.865    271.984     29.987   0.2300   0.0805      1        1
-  4    8.652     1.6105    21.218   13.934    116.330     15.024   0.2403   0.0385      1        1
-  5    8.279     2.6350    32.692   21.814    270.648     15.093   0.2300   0.0807      1        1
-  6    8.571     1.7338    22.027   14.860    130.777     14.938   0.2381   0.0475      1        1
-  7    8.571     2.0622    24.648   17.674    182.221     14.973   0.2381   0.0476      1        1
-  8    5.000     1.8696    23.162    9.348     88.125     14.984   0.1389   0.0278      1        1
-  9    6.923     1.8764    23.131   12.991    122.486     15.082   0.3846   0.0386      1        1
- 10    8.573     1.4554    30.042   12.477    131.778     14.985   0.2381   0.0476      1        1
- 11    8.577     1.8678    22.623   16.020    148.866     15.012   0.2382   0.0477      1        1
- 12    8.571     1.9989    19.990   17.133    171.148     15.000   0.2381   0.0476      1        1
+  1    8.570     1.8743    37.817   16.062    321.394     14.995   0.2380   0.0476      1        1
+  2    8.778     1.2971    26.588   11.386    227.524      4.959   0.2438   0.0243      1        1
+  3    8.278     2.6494    53.215   21.932    438.547     30.109   0.2299   0.0807      1        1
+  4    8.653     1.6034    34.217   13.873    277.658     15.043   0.2403   0.0386      1        1
+  5    8.273     2.6312    52.589   21.768    435.062     15.115   0.2298   0.0807      1        1
+  6    8.572     1.7418    35.876   14.930    298.607     15.047   0.2381   0.0477      1        1
+  7    8.570     2.0588    41.192   17.644    352.966     14.875   0.2380   0.0473      1        1
+  8    5.003     1.8695    37.683    9.354    187.140     14.923   0.1390   0.0277      1        1
+  9    6.925     1.8584    37.506   12.869    257.327     14.833   0.3847   0.0382      1        1
+ 10    8.568     1.4595    46.396   12.505    374.839     15.020   0.2380   0.0476      1        1
+ 11    8.575     1.8612    37.224   15.961    319.211     14.949   0.2382   0.0475      1        1
+ 12    8.571     1.9990    39.990   17.134    342.768     15.000   0.2381   0.0476      1        1
  13    0.000          -         -    0.000      0.000          -   0.0000   0.0000      1        1
 max M - the largest marking of a place that is not a counter, max |E| - the largest number of busy channels
 of a transition when the same run is done by the general algorithm with multichannel transitions
@@ -35,9 +35,9 @@ results of the single-channel and the general algorithm in all runs are identica
 
 =============== ANALYTIC CHECK (base parameters) ===============
 failures_per_hour    expected =    8.5714   model =    8.5697   error = 0.02 %
-detect_delay         expected =   15.0000   model =   15.0796   error = 0.53 %
+detect_delay         expected =   15.0000   model =   14.9952   error = 0.03 %
 reserve_share        expected =    0.2381   model =    0.2380   error = 0.02 %
-no_control_share     expected =    0.0476   model =    0.0478   error = 0.38 %
+no_control_share     expected =    0.0476   model =    0.0476   error = 0.04 %
 
 =============== RANDOM NUMBER GENERATOR CHECK ===============
 unif(10, 2), n = 100000: mean = 9.9962 (expected 10.0000), variance = 1.3324 (expected 1.3333), min = 8.0000, max = 11.9999
@@ -51,27 +51,3 @@ chi-square = 7.025, critical value (alpha = 0.05, 9 degrees of freedom) = 16.919
           0           0      0.9      0.1    0.8991    0.1009         0.9
           1           0      1.0      1.0    1.0000    0.0000         1.0
           0           1      0.9      0.1    0.0000    1.0000         0.0
-
-=============== RUN TIME OF THE ALGORITHM ===============
-expected steps per second: data 0.2714 + checks 0.0643 + failures 0.0143 = 0.3500
-modeling time is changed, mean run time of 5 runs:
-      T, s     steps   entries   time, s     steps/s   steps/T
-   1000000    345735    345739     3.155      109600    0.3457
-   2000000    691495    691498     6.285      110020    0.3457
-   3000000   1037108   1037112     9.487      109321    0.3457
-   4000000   1382805   1382808    12.706      108832    0.3457
-   5000000   1728492   1728495    15.830      109194    0.3457
-
-size of the net is changed (k independent copies of the net, T = 200000 s, mean run time of 5 runs):
-   k   |P|   |T|     steps   time, s  time/k^2
-   1    19    18     69217     0.595    0.5952
-   2    38    36    125851     1.924    0.4810
-   3    57    54    181897     3.969    0.4410
-   4    76    72    237912     6.776    0.4235
-   6   114   108    349467    14.241    0.3956
-   8   152   144    460882    24.688    0.3857
-
-=============== MULTICHANNEL AND SINGLE-CHANNEL TRANSITIONS ===============
-multichannel     mean time of 5 =  22.214 s (spread 1.318 s)   mean stay = 23.109031   lost per failure = 1.871016
-single-channel   mean time of 5 =  21.839 s (spread 1.715 s)   mean stay = 23.109031   lost per failure = 1.871016
-results are identical, single-channel variant is faster by 1.7 %

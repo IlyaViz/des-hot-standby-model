@@ -1,7 +1,6 @@
 import bisect
 import math
 import os
-import time
 from multiprocessing import Pool
 
 import random
@@ -16,7 +15,7 @@ from petri_sim import ArcIn, ArcOut, FunRand, PetriNet, PetriSim, Place, Transit
 TIME_MOD = 7000000
 WARMUP = 1000
 SEED = 7
-COUNTERS = ["P6", "P14", "P16", "P17", "P19"]
+COUNTERS = ["P16", "P17", "P18", "P19", "P20"]
 COMPARE_KEYS = ["mean_stay", "lost_per_failure", "lost_on_arrival", "lost_in_processing", "failures_per_hour",
                 "lost_per_hour", "slowed_per_hour", "detect_delay", "no_control_time", "main_share",
                 "reserve_share", "no_control_share", "steps"]
@@ -174,60 +173,6 @@ def analytic_check(r):
         log(f"{name:<20} expected = {value:9.4f}   model = {model_value:9.4f}   error = {error:.2f} %")
 
 
-def expected_steps(params):
-    # upper estimate of the number of time steps per second of modeling time (all data sent in normal tempo)
-    e = expected_values(params)
-    cycle = 3600 / e["failures_per_hour"]
-    main_share = params["fail_mean"] / cycle
-    data = 1 / params["data_mean"] * (3 * main_share + 2 * (1 - main_share))
-    checks = 2 / params["check_period"] - 1 / cycle
-    failures = 6 / cycle
-    return data, checks, failures
-
-
-def timed_run(make_sim, time_mod, repeats):
-    spent = []
-    for _ in range(repeats):
-        random.seed(SEED)
-        sim = make_sim()
-        start = time.perf_counter()
-        sim.go(time_mod)
-        spent.append(time.perf_counter() - start)
-    return sim, sum(spent) / repeats
-
-
-def complexity_check(repeats=5):
-    log("\n=============== RUN TIME OF THE ALGORITHM ===============")
-    data, checks, failures = expected_steps(BASE_PARAMS)
-    log(f"expected steps per second: data {data:.4f} + checks {checks:.4f} + failures {failures:.4f} = "
-        f"{data + checks + failures:.4f}")
-    log(f"modeling time is changed, mean run time of {repeats} runs:")
-    log(f"{'T, s':>10}{'steps':>10}{'entries':>10}{'time, s':>10}{'steps/s':>12}{'steps/T':>10}")
-    for time_mod in [1000000, 2000000, 3000000, 4000000, 5000000]:
-        sim, spent = timed_run(lambda: PetriSim(build_net(BASE_PARAMS)), time_mod, repeats)
-        log(f"{time_mod:10d}{sim.steps:10d}{sim.entries:10d}{spent:10.3f}{sim.steps / spent:12.0f}"
-            f"{sim.steps / time_mod:10.4f}")
-
-
-def copies_net(k):
-    places, transitions = [], []
-    for _ in range(k):
-        net = build_net(BASE_PARAMS)
-        places += net.places
-        transitions += net.transitions
-    return PetriNet(f"{k} copies", places, transitions)
-
-
-def size_check(time_mod=200000, repeats=5):
-    log(f"\nsize of the net is changed (k independent copies of the net, T = {time_mod} s, "
-        f"mean run time of {repeats} runs):")
-    log(f"{'k':>4}{'|P|':>6}{'|T|':>6}{'steps':>10}{'time, s':>10}{'time/k^2':>10}")
-    for k in [1, 2, 3, 4, 6, 8]:
-        sim, spent = timed_run(lambda: PetriSim(copies_net(k)), time_mod, repeats)
-        net = sim.net
-        log(f"{k:4d}{len(net.places):6d}{len(net.transitions):6d}{sim.steps:10d}{spent:10.3f}{spent / k ** 2:10.4f}")
-
-
 def generator_check(n=100000, bins=10):
     log("\n=============== RANDOM NUMBER GENERATOR CHECK ===============")
     random.seed(SEED)
@@ -243,29 +188,6 @@ def generator_check(n=100000, bins=10):
     log(f"frequencies in {bins} equal intervals: {counts}")
     log(f"chi-square = {chi2:.3f}, critical value (alpha = 0.05, {bins - 1} degrees of freedom) = "
         f"{stats.chi2.ppf(0.95, bins - 1):.3f}")
-
-
-def channels_check(repeats=5):
-    log("\n=============== MULTICHANNEL AND SINGLE-CHANNEL TRANSITIONS ===============")
-    variants = [("multichannel", MultiChannelTransition, GeneralPetriSim), ("single-channel", Transition, PetriSim)]
-    times = {title: [] for title, transition_class, sim_class in variants}
-    results = {}
-    for _ in range(repeats):
-        for title, transition_class, sim_class in variants:
-            start = time.perf_counter()
-            results[title] = run_model(BASE_PARAMS, TIME_MOD, SEED, WARMUP, transition_class=transition_class,
-                                       sim_class=sim_class)
-            times[title].append(time.perf_counter() - start)
-    for title, transition_class, sim_class in variants:
-        r = results[title]
-        spread = max(times[title]) - min(times[title])
-        log(f"{title:<16} mean time of {repeats} = {sum(times[title]) / repeats:7.3f} s (spread {spread:.3f} s)"
-            f"   mean stay = {r['mean_stay']:.6f}   lost per failure = {r['lost_per_failure']:.6f}")
-    same = all(results["multichannel"][key] == results["single-channel"][key] for key in COMPARE_KEYS)
-    mean_multi = sum(times["multichannel"]) / repeats
-    mean_single = sum(times["single-channel"]) / repeats
-    gain = 100 * (mean_multi - mean_single) / mean_multi
-    log(f"results are {'identical' if same else 'different'}, single-channel variant is faster by {gain:.1f} %")
 
 
 def conflict_net(priority_a, priority_b, probability_a, probability_b):
@@ -306,8 +228,5 @@ if __name__ == "__main__":
     analytic_check(base)
     generator_check()
     conflict_check()
-    complexity_check()
-    size_check()
-    channels_check()
     with open(os.path.join(RESULTS_DIR, "verification.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(out_lines) + "\n")

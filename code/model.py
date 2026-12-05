@@ -20,44 +20,45 @@ BASE_PARAMS = {
 PLACE_TITLES = {
     "P1": "Нормальний темп",
     "P2": "Загальмований темп",
-    "P3": "Керуючий сигнал отримано",
-    "P4": "Дані надійшли до АСУ",
-    "P5": "Дані оброблено основним",
-    "P6": "Пропущені дані при надходженні",
-    "P7": "Основний керує процесом",
-    "P8": "Основний справний",
-    "P9": "Відмова не виявлена",
-    "P10": "Такт перевірки",
-    "P11": "Резерв керує процесом",
-    "P12": "Основний на відновленні",
-    "P13": "Резерв підключився",
-    "P14": "Кількість відмов",
+    "P3": "Дані послано в нормальному темпі",
+    "P4": "Дані послано в загальмованому темпі",
+    "P5": "Дані надійшли до АСУ",
+    "P6": "Керуючий сигнал отримано",
+    "P7": "Дані оброблено основним",
+    "P8": "Основний керує процесом",
+    "P9": "Основний справний",
+    "P10": "Відмова не виявлена",
+    "P11": "Такт сигналу працездатності",
+    "P12": "Момент сигналу працездатності",
+    "P13": "Резерв керує процесом",
+    "P14": "Основний на відновленні",
     "P15": "Основний відновлено",
-    "P16": "Кількість перебувань у загальмованому стані",
-    "P17": "Пропущені дані під час обробки",
-    "P18": "Момент перевірки сигналу",
-    "P19": "Кількість перевірок без підключення резерву",
+    "P16": "Кількість відмов",
+    "P17": "Кількість переходів у загальмований стан",
+    "P18": "Пропущені дані при надходженні",
+    "P19": "Пропущені дані під час обробки",
+    "P20": "Кількість перевірок без підключення резерву",
 }
 
 TRANSITION_TITLES = {
-    "T1": "Нормальний інтервал",
-    "T2": "Початок гальмування",
-    "T3": "Продовження гальмування",
-    "T4": "Повернення до нормального темпу",
-    "T5": "Обробка основним",
-    "T6": "Обробка резервним",
-    "T7": "Пропуск даних (немає керуючого комп'ютера)",
-    "T8": "Сигнал від основного",
-    "T9": "Пропуск даних (відмова під час обробки)",
-    "T10": "Відмова основного",
-    "T11": "Основний перестає керувати",
-    "T12": "Такт сигналу працездатності",
-    "T13": "Підключення резерву",
-    "T14": "Відновлення основного",
-    "T15": "Повернення основного",
-    "T16": "Резерв видає керуючий сигнал",
-    "T17": "Резерв не видає сигнал (сигнал уже є)",
-    "T18": "Перевірка без підключення резерву",
+    "T1": "Посилка даних у нормальному темпі",
+    "T2": "Посилка даних у загальмованому темпі",
+    "T3": "Керуючий сигнал отримано",
+    "T4": "Сигнал не отримано: перехід у загальмований стан",
+    "T5": "Сигнал не отримано, темп залишається загальмованим",
+    "T6": "Сигнал отримано: повернення до нормального темпу",
+    "T7": "Обробка даних основним",
+    "T8": "Обробка даних резервним",
+    "T9": "Пропуск даних (немає керуючого комп'ютера)",
+    "T10": "Посилка керуючого сигналу основним",
+    "T11": "Пропуск даних (відмова під час обробки)",
+    "T12": "Відмова основного",
+    "T13": "Основний перестає керувати",
+    "T14": "Такт сигналу працездатності",
+    "T15": "Підключення резерву",
+    "T16": "Перевірка без підключення резерву",
+    "T17": "Відновлення основного",
+    "T18": "Повернення основного",
 }
 
 
@@ -65,102 +66,99 @@ def build_net(params, transition_class=Transition):
     if params["process_time"] >= params["data_mean"] - params["data_dev"]:
         raise ValueError("process time must be less than the shortest interval between data sets")
     p = {}
-    start_marks = {"P1": 1, "P3": 1, "P4": 1, "P7": 1, "P8": 1, "P10": 1}
+    start_marks = {"P1": 1, "P6": 1, "P8": 1, "P9": 1, "P11": 1}
     for name in PLACE_TITLES:
         p[name] = Place(name, start_marks.get(name, 0))
 
     t = {
-        "T1": transition_class("T1", params["data_mean"], params["data_dev"], "unif", priority=1),
+        "T1": transition_class("T1", params["data_mean"], params["data_dev"], "unif"),
         "T2": transition_class("T2", params["slow_mean"], params["slow_dev"], "unif"),
-        "T3": transition_class("T3", params["slow_mean"], params["slow_dev"], "unif"),
-        "T4": transition_class("T4", params["data_mean"], params["data_dev"], "unif", priority=1),
-        "T5": transition_class("T5", params["process_time"], priority=1),
-        "T6": transition_class("T6", params["process_time"], priority=1),
-        "T7": transition_class("T7", 0.0),
-        "T8": transition_class("T8", 0.0, priority=1),
+        "T3": transition_class("T3", 0.0, priority=1),
+        "T4": transition_class("T4", 0.0),
+        "T5": transition_class("T5", 0.0),
+        "T6": transition_class("T6", 0.0, priority=1),
+        "T7": transition_class("T7", params["process_time"], priority=1),
+        "T8": transition_class("T8", params["process_time"], priority=1),
         "T9": transition_class("T9", 0.0),
-        "T10": transition_class("T10", params["fail_mean"], params["fail_dev"], "unif"),
-        "T11": transition_class("T11", 0.0, priority=2),
-        "T12": transition_class("T12", params["check_period"]),
-        "T13": transition_class("T13", params["switch_time"], priority=1),
-        "T14": transition_class("T14", params["repair_time"]),
-        "T15": transition_class("T15", 0.0),
-        "T16": transition_class("T16", 0.0, priority=1),
-        "T17": transition_class("T17", 0.0, priority=2),
+        "T10": transition_class("T10", 0.0, priority=1),
+        "T11": transition_class("T11", 0.0),
+        "T12": transition_class("T12", params["fail_mean"], params["fail_dev"], "unif"),
+        "T13": transition_class("T13", 0.0, priority=2),
+        "T14": transition_class("T14", params["check_period"]),
+        "T15": transition_class("T15", params["switch_time"], priority=1),
+        "T16": transition_class("T16", 0.0),
+        "T17": transition_class("T17", params["repair_time"]),
         "T18": transition_class("T18", 0.0),
     }
 
     ArcIn(p["P1"], t["T1"])
-    ArcIn(p["P3"], t["T1"])
-    ArcOut(t["T1"], p["P1"])
-    ArcOut(t["T1"], p["P4"])
+    ArcOut(t["T1"], p["P3"])
+    ArcOut(t["T1"], p["P5"])
 
-    ArcIn(p["P1"], t["T2"])
-    ArcOut(t["T2"], p["P2"])
+    ArcIn(p["P2"], t["T2"])
     ArcOut(t["T2"], p["P4"])
-    ArcOut(t["T2"], p["P16"])
+    ArcOut(t["T2"], p["P5"])
 
-    ArcIn(p["P2"], t["T3"])
-    ArcOut(t["T3"], p["P2"])
-    ArcOut(t["T3"], p["P4"])
+    ArcIn(p["P3"], t["T3"])
+    ArcIn(p["P6"], t["T3"])
+    ArcOut(t["T3"], p["P1"])
 
-    ArcIn(p["P2"], t["T4"])
     ArcIn(p["P3"], t["T4"])
-    ArcOut(t["T4"], p["P1"])
-    ArcOut(t["T4"], p["P4"])
+    ArcOut(t["T4"], p["P2"])
+    ArcOut(t["T4"], p["P17"])
 
     ArcIn(p["P4"], t["T5"])
-    ArcIn(p["P7"], t["T5"], info=True)
-    ArcOut(t["T5"], p["P5"])
+    ArcOut(t["T5"], p["P2"])
 
     ArcIn(p["P4"], t["T6"])
-    ArcIn(p["P11"], t["T6"], info=True)
-    ArcOut(t["T6"], p["P3"])
+    ArcIn(p["P6"], t["T6"])
+    ArcIn(p["P13"], t["T6"], info=True)
+    ArcOut(t["T6"], p["P1"])
 
-    ArcIn(p["P4"], t["T7"])
-    ArcOut(t["T7"], p["P6"])
+    ArcIn(p["P5"], t["T7"])
+    ArcIn(p["P8"], t["T7"], info=True)
+    ArcOut(t["T7"], p["P7"])
 
     ArcIn(p["P5"], t["T8"])
-    ArcIn(p["P7"], t["T8"], info=True)
-    ArcOut(t["T8"], p["P3"])
+    ArcIn(p["P13"], t["T8"], info=True)
+    ArcOut(t["T8"], p["P6"])
 
     ArcIn(p["P5"], t["T9"])
-    ArcOut(t["T9"], p["P17"])
+    ArcOut(t["T9"], p["P18"])
 
-    ArcIn(p["P8"], t["T10"])
-    ArcOut(t["T10"], p["P9"])
+    ArcIn(p["P7"], t["T10"])
+    ArcIn(p["P8"], t["T10"], info=True)
+    ArcOut(t["T10"], p["P6"])
 
     ArcIn(p["P7"], t["T11"])
-    ArcIn(p["P9"], t["T11"], info=True)
-    ArcOut(t["T11"], p["P14"])
+    ArcOut(t["T11"], p["P19"])
 
-    ArcIn(p["P10"], t["T12"])
+    ArcIn(p["P9"], t["T12"])
     ArcOut(t["T12"], p["P10"])
-    ArcOut(t["T12"], p["P18"])
 
-    ArcIn(p["P9"], t["T13"])
-    ArcIn(p["P18"], t["T13"])
-    ArcOut(t["T13"], p["P11"])
-    ArcOut(t["T13"], p["P12"])
-    ArcOut(t["T13"], p["P13"])
+    ArcIn(p["P8"], t["T13"])
+    ArcIn(p["P10"], t["T13"], info=True)
+    ArcOut(t["T13"], p["P16"])
 
-    ArcIn(p["P12"], t["T14"])
-    ArcOut(t["T14"], p["P15"])
+    ArcIn(p["P11"], t["T14"])
+    ArcOut(t["T14"], p["P11"])
+    ArcOut(t["T14"], p["P12"])
 
-    ArcIn(p["P15"], t["T15"])
-    ArcIn(p["P11"], t["T15"])
-    ArcOut(t["T15"], p["P7"])
-    ArcOut(t["T15"], p["P8"])
+    ArcIn(p["P12"], t["T15"])
+    ArcIn(p["P10"], t["T15"])
+    ArcOut(t["T15"], p["P13"])
+    ArcOut(t["T15"], p["P14"])
 
-    ArcIn(p["P13"], t["T16"])
-    ArcOut(t["T16"], p["P3"])
+    ArcIn(p["P12"], t["T16"])
+    ArcOut(t["T16"], p["P20"])
 
-    ArcIn(p["P13"], t["T17"])
-    ArcIn(p["P3"], t["T17"])
-    ArcOut(t["T17"], p["P3"])
+    ArcIn(p["P14"], t["T17"])
+    ArcOut(t["T17"], p["P15"])
 
-    ArcIn(p["P18"], t["T18"])
-    ArcOut(t["T18"], p["P19"])
+    ArcIn(p["P15"], t["T18"])
+    ArcIn(p["P13"], t["T18"])
+    ArcOut(t["T18"], p["P8"])
+    ArcOut(t["T18"], p["P9"])
 
     return PetriNet("hot standby", list(p.values()), list(t.values()))
 
@@ -169,13 +167,13 @@ def get_results(net, sim):
     p = {pl.name: pl for pl in net.places}
     t = {tr.name: tr for tr in net.transitions}
     time = sim.stat_time
-    failures = p["P14"].count()
-    lost_on_arrival = p["P6"].count()
-    lost_in_processing = p["P17"].count()
+    failures = p["P16"].count()
+    lost_on_arrival = p["P18"].count()
+    lost_in_processing = p["P19"].count()
     lost = lost_on_arrival + lost_in_processing
-    stays = p["P16"].count()
-    slowed_time = t["T2"].busy_sum + t["T3"].busy_sum
-    no_control_time = p["P9"].mark_sum + t["T13"].busy_sum
+    stays = p["P17"].count()
+    slowed_time = t["T2"].busy_sum
+    no_control_time = p["P10"].mark_sum + t["T15"].busy_sum
     return {
         "time": time,
         "failures": failures,
@@ -189,13 +187,13 @@ def get_results(net, sim):
         "failures_per_hour": 3600 * failures / time,
         "lost_per_hour": 3600 * lost / time,
         "slowed_per_hour": 3600 * slowed_time / time,
-        "detect_delay": p["P9"].mark_sum / failures if failures else math.nan,
+        "detect_delay": p["P10"].mark_sum / failures if failures else math.nan,
         "no_control_time": no_control_time / failures if failures else math.nan,
-        "main_share": p["P7"].mark_sum / time,
-        "reserve_share": p["P11"].mark_sum / time,
+        "main_share": p["P8"].mark_sum / time,
+        "reserve_share": p["P13"].mark_sum / time,
         "no_control_share": no_control_time / time,
-        "main_load": t["T5"].busy_sum / time,
-        "reserve_load": t["T6"].busy_sum / time,
+        "main_load": t["T7"].busy_sum / time,
+        "reserve_load": t["T8"].busy_sum / time,
         "max_marks": {pl.name: pl.max_mark for pl in net.places},
         "steps": sim.steps,
         "entries": sim.entries,
