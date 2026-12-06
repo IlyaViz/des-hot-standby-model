@@ -10,6 +10,7 @@ Simulation model of a process control system with a main computer and a hot stan
 - `code/model.py` - Petri net of the system and output characteristics
 - `code/main.py` - event protocol and one run with base parameters
 - `code/verification.py` - verification table, analytic check, random number generator check, conflict resolution check, comparison with the general algorithm (multichannel transitions)
+- `code/checks.py` - additional checks: scenario tests with deterministic parameters, properties on 101 parameter sets (boundedness of places, phase of control signals, every slowdown ends), recomputation of the answers from the event log
 - `code/experiments.py` - transient period, number of runs (computed for every point separately), factorial experiment with significance of coefficients, check period study, ANOVA, proposals
 - `docs/` - report, presentation and diagrams (.drawio)
 - `results/` - text output of verification and experiments
@@ -21,7 +22,8 @@ pip install -r code/requirements.txt
 cd code
 python main.py
 python verification.py
+python checks.py
 python experiments.py
 ```
 
-One run is 7 000 000 s of model time and takes about 17 s, so `main.py` needs about half a minute, `verification.py` about 10 minutes and `experiments.py` (parallel runs) about 40-80 minutes depending on the number of CPU cores. Plots are saved to `results/`.
+`main.py` and `verification.py` use runs of 7 000 000 s of model time (about 20 s each), `experiments.py` uses runs of 12 000 000 s found from the transient period. `main.py` needs about half a minute, `verification.py` about 10 minutes, `checks.py` about 10 minutes and `experiments.py` (parallel runs) about 2-3 hours on 2 CPU cores (less with more cores). Plots are saved to `results/`.

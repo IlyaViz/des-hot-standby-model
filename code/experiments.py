@@ -13,7 +13,7 @@ from model import BASE_PARAMS, build_net, get_results, run_model
 from petri_sim import PetriSim
 
 
-TIME_MOD = 7000000
+TIME_MOD = 12000000
 WARMUP = 1000
 BETA = 0.95
 ALPHA = 0.05
@@ -22,7 +22,7 @@ PILOT_RUNS = 20
 MIN_RUNS = 5
 MAX_RUNS = 60
 TRANSIENT_RUNS = 5
-TRANSIENT_TIME = 10000000
+TRANSIENT_TIME = 20000000
 TRANSIENT_STEP = 100000
 RESPONSES = ["mean_stay", "lost_per_failure"]
 RESPONSE_NAMES = {
@@ -207,7 +207,9 @@ def runs_count(pool):
 
 def base_results(pool, p):
     log("\n=============== 3. RESULTS FOR BASE PARAMETERS ===============")
-    res = run_series(pool, BASE_PARAMS, range(1001, 1001 + p))
+    # p runs by formula (4.2); if the accuracy of these runs is still worse than required, runs are added
+    res = run_point(pool, BASE_PARAMS, 1001, p)
+    p = len(res)
     names = RESPONSES + ["lost_on_arrival", "lost_in_processing", "slowed_per_failure", "failures_per_hour",
                          "lost_per_hour", "slowed_per_hour", "detect_delay", "no_control_time",
                          "main_share", "reserve_share", "no_control_share"]

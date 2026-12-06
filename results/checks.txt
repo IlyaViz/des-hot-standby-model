@@ -1,0 +1,116 @@
+=== scenario tests (deterministic parameters) ===
+OK   s1_failure_during_processing: slowed 310-335 = 25 s, lost 3 (1 in processing + 2 on arrival)
+OK   s2_failure_after_processing: slowed 320-335 = 15 s, lost 2 (on arrival)
+OK   s3_reserve_connected_before_signal_missing: no slowdown, lost 1
+OK   s4_failure_at_data_arrival: data at the failure moment lost, detected by the same check, no slowdown
+OK   s5_main_returns_at_data_arrival: data at the return moment processed by the reserve, no loss
+OK   s6_no_failures: no failures -> no slowdown, no loss, every sending finds a signal
+OK   s7_return_moment_and_sending: slowed intervals 310-330 and 330-350, normal tempo from 335, normal interval from 350
+OK   s8_short_repair_rejected: repair time 10 s is rejected by build_net
+8 of 8 scenarios passed
+
+=== properties on 101 parameter sets, 1000000 s each ===
+OK   base                                 tau=  11.575 n= 1.8765 longest stay=  28.8
+OK   ver check 10                         tau=   2.794 n= 1.2962 longest stay=   9.3
+OK   ver check 60                         tau=  26.668 n= 2.6260 longest stay=  57.1
+OK   ver switch 1                         tau=   9.735 n= 1.6396 longest stay=  25.6
+OK   ver switch 20                        tau=  22.856 n= 2.6194 longest stay=  43.5
+OK   ver proc 1                           tau=  10.753 n= 1.7327 longest stay=  26.4
+OK   ver proc 6                           tau=  13.080 n= 2.0697 longest stay=  31.4
+OK   ver fail 600                         tau=  11.949 n= 1.8805 longest stay=  28.2
+OK   ver repair 200                       tau=  11.757 n= 1.8611 longest stay=  29.5
+OK   ver data 15                          tau=   8.499 n= 1.4538 longest stay=  24.5
+OK   ver data det                         tau=  12.118 n= 1.8674 longest stay=  25.0
+OK   ver fail det                         tau=   7.986 n= 1.9992 longest stay=  14.9
+OK   plan 20/3/2                          tau=   5.434 n= 1.4209 longest stay=  15.9
+OK   plan 20/3/4                          tau=   6.549 n= 1.5618 longest stay=  17.6
+OK   plan 20/7/2                          tau=   7.434 n= 1.7113 longest stay=  19.8
+OK   plan 20/7/4                          tau=   8.273 n= 1.8124 longest stay=  22.8
+OK   plan 40/3/2                          tau=  12.978 n= 1.9360 longest stay=  35.8
+OK   plan 40/3/4                          tau=  14.008 n= 2.0367 longest stay=  37.5
+OK   plan 40/7/2                          tau=  14.478 n= 2.0904 longest stay=  40.2
+OK   plan 40/7/4                          tau=  15.274 n= 2.1757 longest stay=  41.3
+OK   period 5                             tau=   1.144 n= 1.0518 longest stay=   4.1
+OK   period 10                            tau=   2.794 n= 1.2962 longest stay=   9.3
+OK   period 15                            tau=   4.643 n= 1.5161 longest stay=  14.0
+OK   period 20                            tau=   6.932 n= 1.6309 longest stay=  18.9
+OK   period 25                            tau=   9.719 n= 1.7853 longest stay=  24.8
+OK   period 30                            tau=  11.575 n= 1.8765 longest stay=  28.8
+OK   period 35                            tau=  15.443 n= 2.0059 longest stay=  33.7
+OK   period 40                            tau=  13.883 n= 2.0581 longest stay=  39.1
+OK   period 45                            tau=  17.922 n= 2.2606 longest stay=  43.1
+OK   period 50                            tau=  19.659 n= 2.3285 longest stay=  47.8
+OK   period 55                            tau=  23.513 n= 2.4681 longest stay=  53.4
+OK   period 60                            tau=  26.668 n= 2.6260 longest stay=  57.1
+OK   anova repair 50                      tau=  11.541 n= 1.8639 longest stay=  28.4
+OK   anova repair 150                     tau=  11.843 n= 1.8681 longest stay=  29.2
+OK   proposal 10/5                        tau=   2.794 n= 1.2962 longest stay=   9.3
+OK   proposal 30/1                        tau=   9.735 n= 1.6396 longest stay=  25.6
+OK   proposal 10/1                        tau=   1.654 n= 0.8879 longest stay=   4.8
+OK   corner d10 p1 T1 s0 f300 r50         tau=       - n= 0.1344 longest stay=   0.0
+OK   corner d10 p1 T1 s0 f300 r200        tau=       - n= 0.1592 longest stay=   0.0
+OK   corner d10 p1 T1 s0 f600 r50         tau=       - n= 0.1478 longest stay=   0.0
+OK   corner d10 p1 T1 s0 f600 r200        tau=       - n= 0.1511 longest stay=   0.0
+OK   corner d10 p1 T1 s20 f300 r50        tau=   6.582 n= 1.9811 longest stay=  13.7
+OK   corner d10 p1 T1 s20 f300 r200       tau=   6.580 n= 1.9849 longest stay=  13.9
+OK   corner d10 p1 T1 s20 f600 r50        tau=   6.514 n= 1.9792 longest stay=  13.5
+OK   corner d10 p1 T1 s20 f600 r200       tau=   6.613 n= 1.9861 longest stay=  13.4
+OK   corner d10 p1 T60 s0 f300 r50        tau=  23.438 n= 2.2106 longest stay=  50.4
+OK   corner d10 p1 T60 s0 f300 r200       tau=  23.070 n= 2.2378 longest stay=  50.6
+OK   corner d10 p1 T60 s0 f600 r50        tau=  22.659 n= 2.2493 longest stay=  51.7
+OK   corner d10 p1 T60 s0 f600 r200       tau=  23.303 n= 2.2320 longest stay=  50.7
+OK   corner d10 p1 T60 s20 f300 r50       tau=  35.721 n= 3.2927 longest stay=  71.9
+OK   corner d10 p1 T60 s20 f300 r200      tau=  35.681 n= 3.2941 longest stay=  70.6
+OK   corner d10 p1 T60 s20 f600 r50       tau=  36.554 n= 3.3373 longest stay=  69.8
+OK   corner d10 p1 T60 s20 f600 r200      tau=  35.681 n= 3.2931 longest stay=  69.7
+OK   corner d10 p6 T1 s0 f300 r50         tau=       - n= 0.6453 longest stay=   0.0
+OK   corner d10 p6 T1 s0 f300 r200        tau=       - n= 0.6401 longest stay=   0.0
+OK   corner d10 p6 T1 s0 f600 r50         tau=       - n= 0.6582 longest stay=   0.0
+OK   corner d10 p6 T1 s0 f600 r200        tau=       - n= 0.6331 longest stay=   0.0
+OK   corner d10 p6 T1 s20 f300 r50        tau=  11.468 n= 2.0070 longest stay=  18.8
+OK   corner d10 p6 T1 s20 f300 r200       tau=  11.422 n= 2.0089 longest stay=  18.6
+OK   corner d10 p6 T1 s20 f600 r50        tau=  11.510 n= 2.0134 longest stay=  18.8
+OK   corner d10 p6 T1 s20 f600 r200       tau=  11.421 n= 2.0057 longest stay=  18.7
+OK   corner d10 p6 T60 s0 f300 r50        tau=  25.240 n= 2.4983 longest stay=  56.7
+OK   corner d10 p6 T60 s0 f300 r200       tau=  26.034 n= 2.5241 longest stay=  55.3
+OK   corner d10 p6 T60 s0 f600 r50        tau=  25.369 n= 2.5187 longest stay=  56.0
+OK   corner d10 p6 T60 s0 f600 r200       tau=  25.462 n= 2.5643 longest stay=  55.3
+OK   corner d10 p6 T60 s20 f300 r50       tau=  41.408 n= 3.5646 longest stay=  76.3
+OK   corner d10 p6 T60 s20 f300 r200      tau=  41.132 n= 3.5545 longest stay=  76.8
+OK   corner d10 p6 T60 s20 f600 r50       tau=  41.060 n= 3.5497 longest stay=  75.9
+OK   corner d10 p6 T60 s20 f600 r200      tau=  39.927 n= 3.4962 longest stay=  76.5
+OK   corner d15 p1 T1 s0 f300 r50         tau=       - n= 0.0974 longest stay=   0.0
+OK   corner d15 p1 T1 s0 f300 r200        tau=       - n= 0.1027 longest stay=   0.0
+OK   corner d15 p1 T1 s0 f600 r50         tau=       - n= 0.0987 longest stay=   0.0
+OK   corner d15 p1 T1 s0 f600 r200        tau=       - n= 0.0994 longest stay=   0.0
+OK   corner d15 p1 T1 s20 f300 r50        tau=   3.518 n= 1.4388 longest stay=   9.4
+OK   corner d15 p1 T1 s20 f300 r200       tau=   3.367 n= 1.4426 longest stay=   9.5
+OK   corner d15 p1 T1 s20 f600 r50        tau=   3.348 n= 1.4439 longest stay=   9.4
+OK   corner d15 p1 T1 s20 f600 r200       tau=   3.335 n= 1.4355 longest stay=   9.9
+OK   corner d15 p1 T60 s0 f300 r50        tau=  20.074 n= 1.6898 longest stay=  46.4
+OK   corner d15 p1 T60 s0 f300 r200       tau=  20.328 n= 1.6898 longest stay=  45.8
+OK   corner d15 p1 T60 s0 f600 r50        tau=  19.789 n= 1.6630 longest stay=  46.8
+OK   corner d15 p1 T60 s0 f600 r200       tau=  19.775 n= 1.6968 longest stay=  46.5
+OK   corner d15 p1 T60 s20 f300 r50       tau=  28.998 n= 2.4337 longest stay=  67.0
+OK   corner d15 p1 T60 s20 f300 r200      tau=  30.590 n= 2.4714 longest stay=  66.1
+OK   corner d15 p1 T60 s20 f600 r50       tau=  29.606 n= 2.4423 longest stay=  66.2
+OK   corner d15 p1 T60 s20 f600 r200      tau=  30.131 n= 2.4898 longest stay=  68.0
+OK   corner d15 p6 T1 s0 f300 r50         tau=       - n= 0.4434 longest stay=   0.0
+OK   corner d15 p6 T1 s0 f300 r200        tau=       - n= 0.4352 longest stay=   0.0
+OK   corner d15 p6 T1 s0 f600 r50         tau=       - n= 0.4506 longest stay=   0.0
+OK   corner d15 p6 T1 s0 f600 r200        tau=       - n= 0.4054 longest stay=   0.0
+OK   corner d15 p6 T1 s20 f300 r50        tau=   6.061 n= 1.7591 longest stay=  14.4
+OK   corner d15 p6 T1 s20 f300 r200       tau=   5.776 n= 1.7647 longest stay=  14.7
+OK   corner d15 p6 T1 s20 f600 r50        tau=   6.091 n= 1.7258 longest stay=  14.5
+OK   corner d15 p6 T1 s20 f600 r200       tau=   5.963 n= 1.7596 longest stay=  14.1
+OK   corner d15 p6 T60 s0 f300 r50        tau=  22.294 n= 1.8940 longest stay=  52.2
+OK   corner d15 p6 T60 s0 f300 r200       tau=  22.192 n= 1.9183 longest stay=  53.0
+OK   corner d15 p6 T60 s0 f600 r50        tau=  21.774 n= 1.8810 longest stay=  50.8
+OK   corner d15 p6 T60 s0 f600 r200       tau=  22.474 n= 1.8973 longest stay=  51.4
+OK   corner d15 p6 T60 s20 f300 r50       tau=  34.083 n= 2.6353 longest stay=  72.0
+OK   corner d15 p6 T60 s20 f300 r200      tau=  33.764 n= 2.6234 longest stay=  71.8
+OK   corner d15 p6 T60 s20 f600 r50       tau=  34.764 n= 2.6454 longest stay=  71.1
+OK   corner d15 p6 T60 s20 f600 r200      tau=  33.808 n= 2.6304 longest stay=  70.1
+tau = -: no slowdowns in the run, the mean stay is not defined
+
+101 of 101 parameter sets without problems
